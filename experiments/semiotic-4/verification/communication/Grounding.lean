@@ -2,14 +2,22 @@ import Std
 
 namespace ChartGrounding
 
-structure Observation where
-  sameSource : Bool
-  complete : Bool
-  needsComplete : Bool
-  matched : Nat
-  required : Nat
-  numeric : Nat
-  needsNumeric : Bool
+structure Inputs (Truth Count : Type) where
+  sameSource : Truth
+  complete : Truth
+  needsComplete : Truth
+  matched : Count
+  required : Count
+  numeric : Count
+  needsNumeric : Truth
+
+abbrev Observation := Inputs Bool Nat
+
+structure Connectives (Truth Count : Type) where
+  neg : Truth → Truth
+  conj : Truth → Truth → Truth
+  disj : Truth → Truth → Truth
+  lt : Count → Count → Truth
 
 inductive Guard where
   | stale | missingCoverage | missingTarget | missingNumeric
@@ -19,11 +27,14 @@ inductive Decision where
   | staleSource | incomplete | notFound | nonNumeric | answered
   deriving DecidableEq, Repr
 
-def Guard.test (o : Observation) : Guard → Bool
-  | .stale => !o.sameSource
-  | .missingCoverage => !o.complete && (o.needsComplete || decide (o.matched < o.required))
-  | .missingTarget => decide (o.matched < o.required)
-  | .missingNumeric => o.needsNumeric && decide (o.numeric < o.matched)
+def Guard.expression (logic : Connectives Truth Count) (o : Inputs Truth Count) : Guard → Truth
+  | .stale => logic.neg o.sameSource
+  | .missingCoverage => logic.conj (logic.neg o.complete) (logic.disj o.needsComplete (logic.lt o.matched o.required))
+  | .missingTarget => logic.lt o.matched o.required
+  | .missingNumeric => logic.conj o.needsNumeric (logic.lt o.numeric o.matched)
+
+def Guard.test (o : Observation) (g : Guard) : Bool :=
+  g.expression ⟨Bool.not, Bool.and, Bool.or, fun a b => decide (a < b)⟩ o
 
 def rules : List (Guard × Decision) :=
   [(.stale, .staleSource), (.missingCoverage, .incomplete),
@@ -42,11 +53,11 @@ theorem answered_iff (o : Observation) :
   cases o with | mk s c g m r n q =>
     cases s <;> cases c <;> cases g <;> cases q <;>
       by_cases hm : m < r <;> by_cases hn : n < m <;>
-      simp [assess, rules, runRules, Guard.test, hm, hn] <;> omega
+      simp [assess, rules, runRules, Guard.test, Guard.expression, hm, hn] <;> omega
 
 theorem stale_iff (o : Observation) :
     assess o = .staleSource ↔ o.sameSource = false := by
-  simp [assess, rules, runRules, Guard.test]
+  simp [assess, rules, runRules, Guard.test, Guard.expression]
   split <;> simp_all
   split <;> simp_all
   split <;> simp_all
@@ -56,7 +67,7 @@ theorem absent_iff (o : Observation) :
   cases o with | mk s c g m r n q =>
     cases s <;> cases c <;> cases g <;> cases q <;>
       by_cases hm : m < r <;> by_cases hn : n < m <;>
-      simp [assess, rules, runRules, Guard.test, hm, hn]
+      simp [assess, rules, runRules, Guard.test, Guard.expression, hm, hn]
 
 theorem insufficient_iff (o : Observation) :
     assess o = .incomplete ↔ o.sameSource = true ∧ o.complete = false ∧
@@ -64,7 +75,7 @@ theorem insufficient_iff (o : Observation) :
   cases o with | mk s c g m r n q =>
     cases s <;> cases c <;> cases g <;> cases q <;>
       by_cases hm : m < r <;> by_cases hn : n < m <;>
-      simp [assess, rules, runRules, Guard.test, hm, hn]
+      simp [assess, rules, runRules, Guard.test, Guard.expression, hm, hn]
 
 theorem nonNumeric_iff (o : Observation) :
     assess o = .nonNumeric ↔ o.sameSource = true ∧
@@ -73,7 +84,7 @@ theorem nonNumeric_iff (o : Observation) :
   cases o with | mk s c g m r n q =>
     cases s <;> cases c <;> cases g <;> cases q <;>
       by_cases hm : m < r <;> by_cases hn : n < m <;>
-      simp [assess, rules, runRules, Guard.test, hm, hn] <;> omega
+      simp [assess, rules, runRules, Guard.test, Guard.expression, hm, hn] <;> omega
 
 def fromTargets (ids : List α) (present numeric : α → Bool) (sameSource complete global needsNumeric : Bool) :
     Observation :=

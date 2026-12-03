@@ -3,11 +3,13 @@ import Lean.Data.Json
 
 open ChartGrounding Lean
 
-private def jsGuard : Guard → String
-  | .stale => "!sameSource"
-  | .missingCoverage => "!complete && (needsComplete || matched < required)"
-  | .missingTarget => "matched < required"
-  | .missingNumeric => "needsNumeric && numeric < matched"
+private def jsGuard (g : Guard) : String :=
+  let js : Connectives String String := ⟨
+    fun a => "!" ++ a,
+    fun a b => "(" ++ a ++ " && " ++ b ++ ")",
+    fun a b => "(" ++ a ++ " || " ++ b ++ ")",
+    fun a b => a ++ " < " ++ b⟩
+  g.expression js ⟨"sameSource", "complete", "needsComplete", "matched", "required", "numeric", "needsNumeric"⟩
 
 private def wire : Decision → String
   | .staleSource => "stale-source"

@@ -11,7 +11,7 @@ The shared admission policy examines source identity and revision, coverage, req
 | `every_answered_target` | A count formed by filtering target witnesses gives a per-ID consequence for every element of an arbitrary finite request. |
 | `absence_requires_evidence`, `maximum_requires_evidence` | Prefix-only readers fail on at least one possible completion. |
 
-The product policy uses this ordered guard list. The lab audits transitive axioms, checks the exported proofs using nanoda, emits JavaScript and compares its full bytes to the product candidate. It compares all Boolean guard combinations and 2,000 numerical test evaluations with the executable module. Three one-site changes must invalidate the named theorems. Upstream page capture, identity comparison, row validation, annotation rendering and wording have their own runtime tests.
+The product policy and Lean interpreter share the ordered guards and their expression trees. The lab audits transitive axioms, checks the exported proofs using nanoda, emits JavaScript and compares its full bytes to the product candidate. It checks 2,000 combinations of flags and counts, including the largest safe JavaScript integer. Three one-site changes must invalidate the named theorems. A candidate replay renders 16 real native pages and independently checks 576 answers plus four paginated reads, including refused answers, annotations, omissions, ties and revision changes. Upstream page capture, row validation, pointer and keyboard interaction and wording have their own runtime tests.
 
 From a checkout with the pinned Lean 4.36.0 kernel tools, run:
 

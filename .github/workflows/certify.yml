@@ -277,6 +277,7 @@ jobs:
           . "$RUNNER_TEMP/axis-lean/kernel-env.sh"
           if [[ -n "$CANDIDATE_SHA" || -f packages/communication/grounding.mjs ]]; then
             bash verification/communication/check.sh packages/communication/grounding.mjs
+            node verification/communication/check-answers.mjs target/release/semiotic4-static packages/communication/answer.mjs
           else
             # The layout receipt's pinned pre-communication baseline predates this policy.
             test "$(git -C "$GITHUB_WORKSPACE/runtime-source" rev-parse HEAD)" = 87b2f28e9eb3a1048f8c7285516d99055c9967d5

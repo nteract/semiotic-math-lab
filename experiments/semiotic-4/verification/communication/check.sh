@@ -33,9 +33,9 @@ else
 fi
 python3 "$here/../check-theorem-mutations.py" "$here" "$work" <<'JSON'
 [
-  ["stale source admitted", "Grounding", "stale_iff", "| .stale => !o.sameSource", "| .stale => false"],
+  ["stale source admitted", "Grounding", "stale_iff", "| .stale => logic.neg o.sameSource", "| .stale => logic.conj o.sameSource (logic.neg o.sameSource)"],
   ["partial absence declared before coverage", "Grounding", "absent_iff", "(.missingCoverage, .incomplete),\n   (.missingTarget, .notFound)", "(.missingTarget, .notFound),\n   (.missingCoverage, .incomplete)"],
-  ["arithmetic accepts one missing value", "Grounding", "nonNumeric_iff", "o.needsNumeric && decide (o.numeric < o.matched)", "o.needsNumeric && decide (o.numeric + 1 < o.matched)"]
+  ["arithmetic accepts missing values", "Grounding", "nonNumeric_iff", "logic.conj o.needsNumeric (logic.lt o.numeric o.matched)", "logic.conj o.needsNumeric (logic.lt o.matched o.numeric)"]
 ]
 JSON
 if [[ "$write" == true ]]; then cp grounding.mjs "$shipping"; fi
