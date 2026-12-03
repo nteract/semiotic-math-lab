@@ -1,0 +1,58 @@
+{
+  "axis-labels": [
+    "axis/AxisLabels.lean"
+  ],
+  "annotations": [
+    "annotations/AnnotationPlacement.lean"
+  ],
+  "physics": [
+    "physics/SeparableOptimum.lean"
+  ],
+  "treemap": [
+    "network/TreemapStrips.lean"
+  ],
+  "circlepack": [
+    "network/OrderedShelves.lean"
+  ],
+  "layered-dag": [
+    "network/LayeredOptimality.lean"
+  ],
+  "sankey": [
+    "network/LayeredOptimality.lean"
+  ],
+  "process": [
+    "network/ProcessArrangement.lean",
+    "network/ProcessClearance.lean"
+  ],
+  "circular": [
+    "network/CircularAssignment.lean",
+    "network/ReturnTracks.lean"
+  ],
+  "arc": [
+    "network/OrderedLayouts.lean"
+  ],
+  "chord": [
+    "network/OrderedLayouts.lean"
+  ],
+  "matrix": [
+    "network/OrderedLayouts.lean"
+  ],
+  "radial": [
+    "network/OrderedLayouts.lean"
+  ],
+  "tree": [
+    "network/HierarchyOrder.lean"
+  ],
+  "cluster": [
+    "network/HierarchyOrder.lean"
+  ],
+  "partition": [
+    "network/HierarchyOrder.lean"
+  ],
+  "force": [
+    "network/NetworkOptimality.lean"
+  ],
+  "orbit": [
+    "network/NetworkOptimality.lean"
+  ]
+}

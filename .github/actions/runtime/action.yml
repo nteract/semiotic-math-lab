@@ -1,0 +1,18 @@
+name: Prepare pinned runtime and lab
+description: Materialize the independent laboratory against a checked-in runtime revision
+runs:
+  using: composite
+  steps:
+    - id: pin
+      shell: bash
+      run: |
+        cd "$GITHUB_WORKSPACE/lab"
+        node --input-type=module -e 'import fs from "node:fs"; import assert from "node:assert/strict"; const pin=JSON.parse(fs.readFileSync("runtime.lock.json")); assert.equal(pin.repository,"nteract/semiotic"); assert.match(pin.commit,/^[a-f0-9]{40}$/); console.log("sha="+pin.commit)' >> "$GITHUB_OUTPUT"
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: nteract/semiotic
+        ref: ${{ steps.pin.outputs.sha }}
+        path: runtime-source
+        persist-credentials: false
+    - shell: bash
+      run: node "$GITHUB_WORKSPACE/lab/tools/prepare.mjs" "$GITHUB_WORKSPACE/runtime-source" "$GITHUB_WORKSPACE/runtime"

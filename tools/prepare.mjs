@@ -1,0 +1,26 @@
+import assert from "node:assert/strict"
+import { execFileSync } from "node:child_process"
+import { cpSync, mkdirSync, readFileSync, rmSync } from "node:fs"
+import { join, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
+
+const lab = fileURLToPath(new URL("../", import.meta.url))
+const [input, destination] = process.argv.slice(2)
+assert(input && destination, "Usage: node tools/prepare.mjs PINNED_RUNTIME_CHECKOUT NEW_DIRECTORY")
+const runtime = resolve(input)
+const staging = resolve(destination)
+const lock = JSON.parse(readFileSync(join(lab, "runtime.lock.json")))
+assert.equal(lock.repository, "nteract/semiotic")
+assert.match(lock.commit, /^[0-9a-f]{40}$/)
+const head = execFileSync("git", ["-C", runtime, "rev-parse", "HEAD"], {encoding: "utf8"}).trim()
+assert.equal(head, lock.commit, "Check out the exact runtime.lock.json commit")
+mkdirSync(staging) // Refuse to overwrite an existing directory.
+const archive = execFileSync("git", ["-C", runtime, "archive", head], {maxBuffer: 512 * 1024 * 1024})
+execFileSync("tar", ["-xf", "-", "-C", staging], {input: archive})
+for (const path of JSON.parse(readFileSync(join(lab, "tools/relocated.json")))) {
+  assert.match(path, /^(experiments\/semiotic-4|rfcs)\//)
+  assert(!path.split("/").includes(".."))
+  rmSync(join(staging, path), {force: true})
+}
+for (const path of ["experiments", "rfcs"]) cpSync(join(lab, path), join(staging, path), {recursive: true, verbatimSymlinks: true})
+console.log("Prepared offline lab against", head, "in", staging)

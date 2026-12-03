@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "runtimeCommit": "c5c9c4df2df386a4f89abbe55e360745860e6159",
+  "runtimeSha256": "79c238996edb7b0d5d888b8573183ff642aa2c253c4bf132038715ef5fcdf92f",
+  "policies": {
+    "packages/browser/src/worker-policy.ts": {
+      "sourceSha256": "d0b8651aacc7453e2d67ef314c021aaebfc0236fa42b771b6899219246100fe9",
+      "bodySha256": "22cf3ad5bab77d78a3534afb8e1cd9911ef21ac1015391edd682049ff4b87342",
+      "sources": [
+        "verification/worker/Policy.lean",
+        "verification/worker/Emit.lean"
+      ]
+    },
+    "packages/browser/src/worker-post.ts": {
+      "sourceSha256": "7f73cb821a8692b05f6e4490f76b954c9493194116ed3cbaed83e2585a42f063",
+      "bodySha256": "d7ba41117aa00a982e9cf1338f77b5e74bfad5663593e3935cd52bbaaa18ed52",
+      "sources": [
+        "verification/worker/Policy.lean",
+        "verification/worker/Registry.lean",
+        "verification/worker/Dispatch.lean",
+        "verification/worker/DispatchEmit.lean"
+      ]
+    },
+    "packages/browser/src/frame-policy.ts": {
+      "sourceSha256": "d214c614325db42490f48f8e9a082209731a20af2641eb38bbec64e226ef570f",
+      "bodySha256": "1eb450c000f624470c87728103f3992a4bfb23f0863434eaf48b1ca26e92e025",
+      "sources": [
+        "verification/worker-frame/Policy.lean",
+        "verification/worker-frame/Emit.lean"
+      ]
+    },
+    "packages/layout-feed/attachment.mjs": {
+      "sourceSha256": "4dc31e4f7b4ae848d8a00be1b2d33964f3eb7d7e111e6e60554b41b944aa2a51",
+      "bodySha256": "6faa1f4121a472e013cbe09cdb586606005f05e05d7043476d7dc4fd34e238a8",
+      "sources": [
+        "verification/attachment/Attachment.lean",
+        "verification/attachment/Emit.lean"
+      ]
+    }
+  },
+  "claims": {
+    "axis-labels": [
+      "axis/AxisLabels.lean"
+    ],
+    "annotations": [
+      "annotations/AnnotationPlacement.lean"
+    ],
+    "physics": [
+      "physics/SeparableOptimum.lean"
+    ],
+    "treemap": [
+      "network/TreemapStrips.lean"
+    ],
+    "circlepack": [
+      "network/OrderedShelves.lean"
+    ],
+    "layered-dag": [
+      "network/LayeredOptimality.lean"
+    ],
+    "sankey": [
+      "network/LayeredOptimality.lean"
+    ],
+    "process": [
+      "network/ProcessArrangement.lean",
+      "network/ProcessClearance.lean"
+    ],
+    "circular": [
+      "network/CircularAssignment.lean",
+      "network/ReturnTracks.lean"
+    ],
+    "arc": [
+      "network/OrderedLayouts.lean"
+    ],
+    "chord": [
+      "network/OrderedLayouts.lean"
+    ],
+    "matrix": [
+      "network/OrderedLayouts.lean"
+    ],
+    "radial": [
+      "network/OrderedLayouts.lean"
+    ],
+    "tree": [
+      "network/HierarchyOrder.lean"
+    ],
+    "cluster": [
+      "network/HierarchyOrder.lean"
+    ],
+    "partition": [
+      "network/HierarchyOrder.lean"
+    ],
+    "force": [
+      "network/NetworkOptimality.lean"
+    ],
+    "orbit": [
+      "network/NetworkOptimality.lean"
+    ]
+  }
+}
