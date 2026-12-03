@@ -5,6 +5,14 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      lab_sha:
+        required: true
+        type: string
+
+env:
+  CANDIDATE_SHA: ${{ github.repository == 'nteract/semiotic' && (github.event.pull_request.head.sha || github.sha) || '' }}
 
 permissions:
   contents: read
@@ -19,6 +27,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          repository: nteract/semiotic-math-lab
+          ref: ${{ inputs.lab_sha || github.sha }}
           path: lab
           persist-credentials: false
       - uses: ./lab/.github/actions/runtime
@@ -155,6 +165,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          repository: nteract/semiotic-math-lab
+          ref: ${{ inputs.lab_sha || github.sha }}
           path: lab
           persist-credentials: false
       - uses: ./lab/.github/actions/runtime
@@ -207,6 +219,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          repository: nteract/semiotic-math-lab
+          ref: ${{ inputs.lab_sha || github.sha }}
           path: lab
           persist-credentials: false
       - uses: ./lab/.github/actions/runtime
@@ -290,6 +304,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          repository: nteract/semiotic-math-lab
+          ref: ${{ inputs.lab_sha || github.sha }}
           path: lab
           persist-credentials: false
       - uses: ./lab/.github/actions/runtime
@@ -363,6 +379,7 @@ jobs:
   # cancelled prerequisite, including the browser measurements used by proof-axis.
 
   streaming-examples:
+    if: github.repository == 'nteract/semiotic-math-lab'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -371,6 +388,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          repository: nteract/semiotic-math-lab
+          ref: ${{ inputs.lab_sha || github.sha }}
           path: lab
           persist-credentials: false
       - uses: ./lab/.github/actions/runtime
@@ -429,6 +448,7 @@ jobs:
           if-no-files-found: error
 
   compiled-delivery:
+    if: github.repository == 'nteract/semiotic-math-lab'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
@@ -441,6 +461,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          repository: nteract/semiotic-math-lab
+          ref: ${{ inputs.lab_sha || github.sha }}
           path: lab
           persist-credentials: false
       - uses: ./lab/.github/actions/runtime
@@ -489,6 +511,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          repository: nteract/semiotic-math-lab
+          ref: ${{ inputs.lab_sha || github.sha }}
           path: lab
           persist-credentials: false
       - uses: ./lab/.github/actions/runtime
@@ -516,6 +540,7 @@ jobs:
           python3 verification/physics/test_replay.py "$native"
 
   physics-review:
+    if: github.repository == 'nteract/semiotic-math-lab'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
@@ -524,6 +549,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          repository: nteract/semiotic-math-lab
+          ref: ${{ inputs.lab_sha || github.sha }}
           path: lab
           persist-credentials: false
       - uses: ./lab/.github/actions/runtime
@@ -555,10 +582,20 @@ jobs:
       - name: Require all proof, extraction and review jobs
         env:
           RESULTS: ${{ toJSON(needs) }}
-        run: jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
+        run: |
+          if [[ -n "$CANDIDATE_SHA" ]]; then
+            jq -e 'to_entries | all(.[]; if (.key == "physics-review" or .key == "streaming-examples" or .key == "compiled-delivery") then .value.result == "skipped" else .value.result == "success" end)' <<< "$RESULTS"
+          else
+            jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          repository: nteract/semiotic-math-lab
+          ref: ${{ inputs.lab_sha || github.sha }}
           path: lab
           persist-credentials: false
       - uses: ./lab/.github/actions/runtime
-      - run: node lab/tools/receipt.mjs runtime-source
+      - if: github.repository == 'nteract/semiotic-math-lab'
+        run: node lab/tools/receipt.mjs runtime-source
+      - if: github.repository == 'nteract/semiotic'
+        run: echo "Checked candidate $CANDIDATE_SHA against laboratory $(git -C lab rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"

@@ -5,7 +5,7 @@ import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const lab = fileURLToPath(new URL("../", import.meta.url))
-const [input, destination] = process.argv.slice(2)
+const [input, destination, candidate] = process.argv.slice(2)
 assert(input && destination, "Usage: node tools/prepare.mjs PINNED_RUNTIME_CHECKOUT NEW_DIRECTORY")
 const runtime = resolve(input)
 const staging = resolve(destination)
@@ -13,7 +13,8 @@ const lock = JSON.parse(readFileSync(join(lab, "runtime.lock.json")))
 assert.equal(lock.repository, "nteract/semiotic")
 assert.match(lock.commit, /^[0-9a-f]{40}$/)
 const head = execFileSync("git", ["-C", runtime, "rev-parse", "HEAD"], {encoding: "utf8"}).trim()
-assert.equal(head, lock.commit, "Check out the exact runtime.lock.json commit")
+if (candidate !== undefined) assert.match(candidate, /^[0-9a-f]{40}$/)
+assert.equal(head, candidate ?? lock.commit, "Unexpected runtime source revision")
 mkdirSync(staging) // Refuse to overwrite an existing directory.
 const archive = execFileSync("git", ["-C", runtime, "archive", head], {maxBuffer: 512 * 1024 * 1024})
 execFileSync("tar", ["-xf", "-", "-C", staging], {input: archive})

@@ -43,3 +43,7 @@ With the pinned mathlib environment active, run `python3 tools/check-claims.py` 
 4. Put that immutable lab commit and its exported policies in the shipping promotion record. The shipping gate checks the external run, recomputes the candidate source digest, and compares baseline and candidate release WASM on the shipping repository’s protected corpus. A passing lab run by itself cannot graduate a solver.
 
 The initial receipt records the pre-split runtime. Each theorem applies within its documented mathematical model. The network portfolio and physics candidate-pool results, for example, do not establish a global optimum across all possible drawings.
+
+## Automatic candidate checks
+
+Semiotic's formal lane calls the pinned certification workflow with read-only permissions. On a shipping PR the laboratory checks out the PR head, overlays its own proof sources and runs extraction, mutation tests, Lean and nanoda against that candidate. The candidate run is visible on the shipping PR. The reviewed receipt used for solver graduation comes from a separate green main-branch push in this repository. Local experiments can compare a committed candidate with `node tools/prepare.mjs PATH_TO_RUNTIME NEW_DIRECTORY FULL_CANDIDATE_SHA`.
