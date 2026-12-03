@@ -1,58 +1,250 @@
 {
   "axis-labels": [
-    "axis/AxisLabels.lean"
+    {
+      "module": "axis/AxisLabels.lean",
+      "theorems": [
+        "AxisLabels.optimal_for_sorted",
+        "AxisLabels.global_best"
+      ]
+    }
   ],
   "annotations": [
-    "annotations/AnnotationPlacement.lean"
+    {
+      "module": "annotations/AnnotationPlacement.lean",
+      "theorems": [
+        "AnnotationPlacement.priority_sequence_optimal",
+        "AnnotationPlacement.move_above_allowance"
+      ]
+    }
   ],
   "physics": [
-    "physics/SeparableOptimum.lean"
+    {
+      "module": "physics/SeparableOptimum.lean",
+      "theorems": [
+        "PhysicsFrame.checkSeparable_sound"
+      ]
+    },
+    {
+      "module": "physics/PhysicsFrame.lean",
+      "theorems": [
+        "PhysicsFrame.checkGlobal_sound",
+        "PhysicsFrame.checkLocal_sound",
+        "PhysicsFrame.trace_safety"
+      ]
+    }
   ],
   "treemap": [
-    "network/TreemapStrips.lean"
+    {
+      "module": "network/TreemapStrips.lean",
+      "theorems": [
+        "TreemapStrips.thresholdLower",
+        "TreemapStrips.thresholdUpper",
+        "TreemapStrips.uniformBalanced_minimax"
+      ]
+    }
   ],
   "circlepack": [
-    "network/OrderedShelves.lean"
+    {
+      "module": "network/OrderedShelves.lean",
+      "theorems": [
+        "OrderedShelves.table_lower",
+        "OrderedShelves.envelope_least",
+        "OrderedShelves.disk_inside",
+        "OrderedShelves.disk_gap"
+      ]
+    }
   ],
   "layered-dag": [
-    "network/LayeredOptimality.lean"
+    {
+      "module": "network/LayeredOptimality.lean",
+      "theorems": [
+        "LayeredOptimality.layout_interval",
+        "LayeredOptimality.column_certificate",
+        "LayeredOptimality.adjacent_crossing"
+      ]
+    }
   ],
   "sankey": [
-    "network/LayeredOptimality.lean"
+    {
+      "module": "network/LayeredOptimality.lean",
+      "theorems": [
+        "LayeredOptimality.layout_interval",
+        "LayeredOptimality.column_certificate",
+        "LayeredOptimality.adjacent_crossing"
+      ]
+    },
+    {
+      "module": "frames/FlowPorts.lean",
+      "theorems": [
+        "FlowPorts.optimal",
+        "FlowPorts.strips_optimal"
+      ]
+    }
   ],
   "process": [
-    "network/ProcessArrangement.lean",
-    "network/ProcessClearance.lean"
+    {
+      "module": "network/ProcessArrangement.lean",
+      "theorems": [
+        "ProcessArrangement.raw_globally_minimal",
+        "ProcessArrangement.recurrence_solves"
+      ]
+    },
+    {
+      "module": "network/ProcessClearance.lean",
+      "theorems": [
+        "ProcessClearance.ribbon_meets_band_iff"
+      ]
+    },
+    {
+      "module": "network/ProcessComponents.lean",
+      "theorems": [
+        "ProcessComponents.componentMinimum"
+      ]
+    },
+    {
+      "module": "network/ProcessHub.lean",
+      "theorems": [
+        "ProcessHub.greedy_minimal",
+        "ProcessHub.hubNoCrossings"
+      ]
+    },
+    {
+      "module": "network/ProcessArrangementTimed.lean",
+      "theorems": [
+        "ProcessArrangementTimed.interval"
+      ]
+    },
+    {
+      "module": "network/ProcessPathCertificate.lean",
+      "theorems": [
+        "ProcessPathCertificate.optimal"
+      ]
+    }
   ],
   "circular": [
-    "network/CircularAssignment.lean",
-    "network/ReturnTracks.lean"
+    {
+      "module": "network/CircularAssignment.lean",
+      "theorems": [
+        "CircularAssignment.weakDual",
+        "CircularAssignment.minimumAccess",
+        "CircularAssignment.minimumPeak"
+      ]
+    },
+    {
+      "module": "network/ReturnTracks.lean",
+      "theorems": [
+        "ReturnTracks.minimum_of_clique"
+      ]
+    },
+    {
+      "module": "frames/FlowPorts.lean",
+      "theorems": [
+        "FlowPorts.optimal",
+        "FlowPorts.strips_optimal"
+      ]
+    }
   ],
   "arc": [
-    "network/OrderedLayouts.lean"
+    {
+      "module": "network/OrderedLayouts.lean",
+      "theorems": [
+        "OrderedLayouts.quartetBound",
+        "OrderedLayouts.cliqueFloor",
+        "OrderedLayouts.checkedInterval"
+      ]
+    }
   ],
   "chord": [
-    "network/OrderedLayouts.lean"
+    {
+      "module": "network/OrderedLayouts.lean",
+      "theorems": [
+        "OrderedLayouts.quartetBound",
+        "OrderedLayouts.cliqueFloor",
+        "OrderedLayouts.checkedInterval"
+      ]
+    }
   ],
   "matrix": [
-    "network/OrderedLayouts.lean"
+    {
+      "module": "network/OrderedLayouts.lean",
+      "theorems": [
+        "OrderedLayouts.matrixOptimal",
+        "OrderedLayouts.matrixDual"
+      ]
+    }
   ],
   "radial": [
-    "network/OrderedLayouts.lean"
+    {
+      "module": "network/OrderedLayouts.lean",
+      "theorems": [
+        "OrderedLayouts.quartetBound",
+        "OrderedLayouts.cliqueFloor",
+        "OrderedLayouts.checkedInterval"
+      ]
+    }
   ],
   "tree": [
-    "network/HierarchyOrder.lean"
+    {
+      "module": "network/HierarchyOrder.lean",
+      "theorems": [
+        "HierarchyOrder.sound",
+        "HierarchyOrder.complete",
+        "HierarchyOrder.lower_bound"
+      ]
+    },
+    {
+      "module": "frames/BranchPlacement.lean",
+      "theorems": [
+        "BranchPlacement.global_minimum"
+      ]
+    }
   ],
   "cluster": [
-    "network/HierarchyOrder.lean"
+    {
+      "module": "network/HierarchyOrder.lean",
+      "theorems": [
+        "HierarchyOrder.sound",
+        "HierarchyOrder.complete",
+        "HierarchyOrder.lower_bound"
+      ]
+    },
+    {
+      "module": "frames/BranchPlacement.lean",
+      "theorems": [
+        "BranchPlacement.global_minimum"
+      ]
+    }
   ],
   "partition": [
-    "network/HierarchyOrder.lean"
+    {
+      "module": "network/HierarchyOrder.lean",
+      "theorems": [
+        "HierarchyOrder.sound",
+        "HierarchyOrder.complete",
+        "HierarchyOrder.lower_bound"
+      ]
+    }
   ],
   "force": [
-    "network/NetworkOptimality.lean"
+    {
+      "module": "network/DiskClearance.lean",
+      "theorems": [
+        "DiskClearance.attained",
+        "DiskClearance.minimal",
+        "DiskClearance.minimumTicks",
+        "DiskClearance.impossible"
+      ]
+    }
   ],
   "orbit": [
-    "network/NetworkOptimality.lean"
+    {
+      "module": "network/DiskClearance.lean",
+      "theorems": [
+        "DiskClearance.attained",
+        "DiskClearance.minimal",
+        "DiskClearance.minimumTicks",
+        "DiskClearance.impossible"
+      ]
+    }
   ]
 }

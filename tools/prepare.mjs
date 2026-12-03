@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { cpSync, mkdirSync, readFileSync, rmSync } from "node:fs"
+import { mkdirSync, readFileSync, rmSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -22,5 +22,6 @@ for (const path of JSON.parse(readFileSync(join(lab, "tools/relocated.json")))) 
   assert(!path.split("/").includes(".."))
   rmSync(join(staging, path), {force: true})
 }
-for (const path of ["experiments", "rfcs"]) cpSync(join(lab, path), join(staging, path), {recursive: true, verbatimSymlinks: true})
+const research = execFileSync("git", ["-C", lab, "archive", "HEAD", "--", "experiments", "rfcs"], {maxBuffer: 128 * 1024 * 1024})
+execFileSync("tar", ["-xf", "-", "-C", staging], {input: research})
 console.log("Prepared offline lab against", head, "in", staging)

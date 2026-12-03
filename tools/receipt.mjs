@@ -38,8 +38,16 @@ for (const [file,modules] of Object.entries(generators)) {
 }
 if(mode !== "--stamp") {
   const claims = JSON.parse(readFileSync(join(lab,"claims.json")))
-  for(const proof of Object.values(claims).flat()) assert(readFileSync(join(lab,prefix,"verification",proof)).length > 0)
-  const receipt = {version:1, runtimeCommit:pin.commit, runtimeSha256:digest, policies, claims}
+  for (const entries of Object.values(claims)) {
+    assert(Array.isArray(entries) && entries.length > 0, "Each family needs a formal claim")
+    for (const {module, theorems} of entries) {
+      assert.match(module, /^(?:[A-Za-z0-9_-]+\/)+[A-Za-z][A-Za-z0-9_]*\.lean$/)
+      assert(readFileSync(join(lab, prefix, "verification", module)).length > 0)
+      assert(Array.isArray(theorems) && theorems.length > 0)
+      for (const name of theorems) assert.match(name, /^[A-Za-z_][\w']*(?:\.[A-Za-z_][\w']*)+$/)
+    }
+  }
+  const receipt = {version:2, runtimeCommit:pin.commit, runtimeSha256:digest, policies, claims}
   const path = join(lab,"receipt.json")
   if(mode === "--record") writeFileSync(path, JSON.stringify(receipt,null,2)+"\n")
   else assert.deepEqual(receipt, JSON.parse(readFileSync(path)), "The certified sources or exported policies differ")
