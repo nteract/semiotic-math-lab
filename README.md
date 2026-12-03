@@ -46,4 +46,6 @@ The initial receipt records the pre-split runtime. Each theorem applies within i
 
 ## Automatic candidate checks
 
+The [chart answer admission proof](experiments/semiotic-4/verification/communication/README.md) covers source matching, partial coverage and per-target numeric witnesses. Its emitter and cross-language checks run in the kernel job and can be exercised independently.
+
 Semiotic's formal lane calls the pinned certification workflow with read-only permissions. On a shipping PR the laboratory checks out the PR head, overlays its own proof sources and runs extraction, mutation tests, Lean and nanoda against that candidate. The candidate run is visible on the shipping PR. The reviewed receipt used for solver graduation comes from a separate green main-branch push in this repository. Local experiments can compare a committed candidate with `node tools/prepare.mjs PATH_TO_RUNTIME NEW_DIRECTORY FULL_CANDIDATE_SHA`.
