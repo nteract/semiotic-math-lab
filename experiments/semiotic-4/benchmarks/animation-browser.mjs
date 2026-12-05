@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { arch, cpus, platform, release } from "node:os"
 import { fileURLToPath } from "node:url"
 import { withPackedBrowser } from "../scripts/packed-browser-consumer.mjs"
+import { installTableReader } from "./table-pages.mjs"
 
 const tarball = process.argv[2] ?? fileURLToPath(new URL("../target/semiotic-experiment-scatter-host-0.0.0-experiment.tgz", import.meta.url))
 const modes = ["still", "moving", "system-reduced"]
@@ -9,6 +10,7 @@ const results = new Map(modes.map(mode => [mode, []]))
 function percentile(sorted, fraction) { return Number(sorted[Math.ceil(sorted.length * fraction) - 1].toFixed(2)) }
 
 await withPackedBrowser(tarball, async ({ page, browser, browserEngine }) => {
+  await page.evaluate(installTableReader)
   for (let block = 0; block < modes.length; block++) {
     for (let i = 0; i < modes.length; i++) {
       const mode = modes[(i + block) % modes.length]
@@ -51,7 +53,9 @@ await withPackedBrowser(tarball, async ({ page, browser, browserEngine }) => {
             }
             if (j >= 5) samples.push({ duration, intermediate: opacity < 1 })
           }
-          if (main.querySelectorAll("tbody tr").length !== 1000) throw Error("Retention mismatch")
+          window.visitBenchmarkTable(main.querySelector("table"), 1000, (tr, i) => {
+            if (tr.cells[0].textContent !== "point-" + (20 + i)) throw Error("Wrong retained row " + i)
+          })
           return samples
         } finally { chart.dispose() }
       }, mode)

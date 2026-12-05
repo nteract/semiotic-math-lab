@@ -8,6 +8,7 @@ import os from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { gzipSync } from "node:zlib"
 import { arms, buildDelivery, hash } from "./build-delivery.mjs"
+import { installTableReader } from "./table-pages.mjs"
 
 const require = createRequire(import.meta.url)
 const { chromium } = require("playwright")
@@ -84,6 +85,7 @@ async function exercise(origin, arm, key, count, reference, files, memoryWorkloa
     // A long synchronous layout can delay timer probes past the ready signal.
     // Always sample the loaded page before any test inspects its table or forces GC.
     const readyMemory = memoryWorkload ? await memory(cdp, false) : undefined
+    await page.evaluate(installTableReader)
     assert.deepEqual(faults, [])
     const n = reference.marks.length
     const mark = reference.marks[Math.floor(n / 2)]
@@ -95,10 +97,8 @@ async function exercise(origin, arm, key, count, reference, files, memoryWorkloa
         const sections = [...document.querySelectorAll("main section")]
         must(sections.length === count, "independent mount count")
         for (const section of sections) {
-          const rows = section.querySelector("tbody").rows
-          must(rows.length === n, "complete table")
-          for (let id = 0; id < n; id++) {
-            const cells = rows[id].cells
+          window.visitBenchmarkTable(section.querySelector("table"), n, (row, id) => {
+            const cells = row.cells
             must(
               cells.length === 3 &&
                 cells[0].textContent === String(id) &&
@@ -106,7 +106,7 @@ async function exercise(origin, arm, key, count, reference, files, memoryWorkloa
                 cells[2].textContent === String((id * 71) % 997),
               "wrong accessible values at " + id
             )
-          }
+          })
         }
         const canvas = sections[0].querySelector("canvas")
         const box = canvas.getBoundingClientRect()
