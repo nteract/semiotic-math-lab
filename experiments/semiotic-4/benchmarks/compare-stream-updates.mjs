@@ -8,6 +8,7 @@ import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { serve } from "../scripts/serve-consumer.mjs"
 import { workload } from "./stream-update-workload.mjs"
+import { installTableReader } from "./table-pages.mjs"
 
 const { chromium } = createRequire(import.meta.url)("playwright")
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)))
@@ -49,6 +50,7 @@ function abiReplay({ initial, commands }, delta) {
 }
 
 async function measureBrowser(page, config) {
+  await page.evaluate(installTableReader)
   return page.evaluate(async config => {
     const { mountScatter, loadScatterRuntime } = await import("/packages/browser/dist/index.js")
     const { workload } = await import("/benchmarks/stream-update-workload.mjs")
@@ -87,6 +89,12 @@ async function measureBrowser(page, config) {
     await paint()
     try {
       const table = main.querySelector("tbody")
+      // Verify all initial records, then keep the final page visible so the
+      // last appended row can be checked after each timed update.
+      window.visitBenchmarkTable(table.closest("table"), config.size, (row, i) => {
+        if (row.cells[0].textContent !== String(i)) throw Error("Wrong initial row " + i)
+      })
+      const lastPageSize = table.rows.length
       for (const command of commands) {
         commitMs = readMs = reads = 0
         const start = performance.now()
@@ -97,12 +105,13 @@ async function measureBrowser(page, config) {
         const last = command.row ?? command.rows.at(-1)
         if (reads !== 1 || receipt.revision !== command.expectedRevision + 1 ||
             chart.presentedRevision !== receipt.revision || chart.presentationError ||
-            table.rows.length !== config.size || table.lastElementChild.cells[0].textContent !== String(last.id)) {
+            table.rows.length !== lastPageSize || table.lastElementChild.cells[0].textContent !== String(last.id)) {
           throw Error("Bad scene delivery or accessibility table: " + (chart.presentationError ?? JSON.stringify(receipt)))
         }
         result.push({ commitMs, readMs, syncMs, paintMs })
       }
       const scene = chart.snapshot()
+      if (scene.rows.length !== config.size) throw Error("Unexpected retained row count")
       // Compare complete final host snapshots including geometry, navigation,
       // source handles and accessibility. Key insertion order is immaterial.
       const stable = JSON.stringify(scene, (_, v) => v && typeof v === "object" && !Array.isArray(v)

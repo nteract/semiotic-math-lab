@@ -535,16 +535,16 @@ jobs:
         run: |
           cargo fmt --manifest-path crates/physics/Cargo.toml --check
           cargo test --manifest-path crates/physics/Cargo.toml --locked
-          cargo build --release --manifest-path crates/physics/Cargo.toml --locked
+          cargo build --target-dir target --release --manifest-path crates/physics/Cargo.toml --locked
           npm install --prefix "$RUNNER_TEMP/physics-reference" --ignore-scripts --no-audit --no-fund semiotic@3.15.0 react@19.3.0 react-dom@19.3.0
-          node scripts/check-physics-kernel-parity.mjs crates/physics/target/release/semiotic4-physics "$RUNNER_TEMP/physics-reference"
-          node scripts/check-galton-sample.mjs crates/physics/target/release/semiotic4-physics "$RUNNER_TEMP/physics-reference"
+          node scripts/check-physics-kernel-parity.mjs target/release/semiotic4-physics "$RUNNER_TEMP/physics-reference"
+          node scripts/check-galton-sample.mjs target/release/semiotic4-physics "$RUNNER_TEMP/physics-reference"
       - name: Regenerate the chart, simulation and placement proofs
         run: |
           bash verification/setup-lean.sh "$RUNNER_TEMP/physics-lean" --kernel-only
           . "$RUNNER_TEMP/physics-lean/kernel-env.sh"
           mkdir -p target
-          native=crates/physics/target/release/semiotic4-physics
+          native=target/release/semiotic4-physics
           node scripts/build-physics-review.mjs "$native" "$RUNNER_TEMP/physics-reference" target/physics-replayed.json --verify
           cmp examples/physics-review/verified.gallery.json target/physics-replayed.json
           python3 verification/physics/test_galton.py "$native"

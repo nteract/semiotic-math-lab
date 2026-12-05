@@ -115,6 +115,22 @@ def main():
             r.update(lowerBound=r["upperBound"],optimal=True,gap=0)
         limited=check("joint-open-interval",joint,close_gap)
         assert (limited["lowerBound"],limited["upperBound"])==(0,3)
+        # A packed-cycle relaxation can prefer the opposite branch from the full
+        # pair prices. Exhaust all 36 column orders in the proof kernel.
+        weighted = [(2,4,2),(2,5,1),(2,5,1),(1,4,1),(2,3,3),(0,3,3),(1,3,1),
+                    (2,5,1),(2,4,3),(1,4,3),(0,3,1),(0,5,3),(2,5,1),(2,5,1)]
+        six = dict(nodes=[dict(id=str(i), layer=i//3) for i in range(6)],
+                   edges=[dict(id=str(i), source=str(a), target=str(b), value=w)
+                          for i,(a,b,w) in enumerate(weighted)],
+                   costs=dict(avoidCrossings=1, protectHeavyLinks=1, keepOrder=0), searchBudget=7)
+        for kind in ("dag-optimal", "sankey-optimal"):
+            request = dict(six, kind=kind)
+            optimum, _ = oracle(request)
+            assert optimum == 20
+            def overstate_bound(r):
+                r.update(lowerBound=21, gap=r["upperBound"]-21, optimal=r["upperBound"]==21)
+            result = check("packed-alternate-"+kind, request, overstate_bound)
+            assert result["lowerBound"] <= optimum <= result["upperBound"]
         skip=json.loads((FIXTURES/"dag-optimal-skips.json").read_text())
         assert check("skip-layer-segments",skip)["upperBound"]==20
         wide=matching(32)
@@ -124,6 +140,6 @@ def main():
         assert receipts[-1]["receipt"]["checkedColumnTransitions"]==402
     if args.out:
         args.out.parent.mkdir(parents=True,exist_ok=True);args.out.write_text(json.dumps(dict(cases=receipts),indent=2)+"\n")
-    print("Lean and nanoda checked six layered receipts. Incorrect scores, moved ports and a false optimality claim were rejected.")
+    print("Lean and nanoda checked eight layered receipts. Incorrect scores, moved ports and a false optimality claim were rejected.")
 
 if __name__=="__main__":main()

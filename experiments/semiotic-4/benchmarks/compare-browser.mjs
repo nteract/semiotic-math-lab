@@ -9,6 +9,7 @@ import os from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { gzipSync } from "node:zlib"
+import { installTableReader } from "./table-pages.mjs"
 
 const require = createRequire(import.meta.url)
 const { chromium } = require("playwright")
@@ -159,6 +160,7 @@ async function withPage(url, mode, fn) {
 async function cold(page) {
   const snapshot = await page.evaluate(() => window.benchmark.chart.snapshot())
   assert.deepEqual(snapshot, expected)
+  await page.evaluate(installTableReader)
   const facts = await page.evaluate(() => {
     const { mountMs, usableMs } = window.benchmark
     const scene = window.benchmark.chart.snapshot()
@@ -176,12 +178,19 @@ async function cold(page) {
     ]
       .filter((e) => !e.name.endsWith("favicon.ico"))
       .map((e) => ({ path: new URL(e.name).pathname, bytes: e.encodedBodySize }))
+    let rows = 0
+    const ids = scene.presentation.accessibility.table.rowIds
+    const names = new Map(scene.sourceMap)
+    window.visitBenchmarkTable(document.querySelector("table"), ids.length, (row, i) => {
+      if (row.cells[0].textContent !== String(names.get(ids[i]))) throw Error("Wrong accessible row " + i)
+      rows++
+    })
     return {
       mountMs,
       usableMs,
       requests,
       drawn: b > r && a > 0,
-      rows: document.querySelectorAll("tbody tr").length
+      rows
     }
   })
   assert.equal(facts.drawn, true)
