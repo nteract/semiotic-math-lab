@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "runtimeCommit": "fa023bc4ce788540ca5ca477101de7191c621ed0",
-  "runtimeSha256": "659fee21731d20be0ff7e2edc6bfacd7a4973ad23a967a844306d8307064b969",
+  "runtimeCommit": "4b6a8cf9165b00cb830e730e07f3894c2c38d4af",
+  "runtimeSha256": "121b3bfc001c76d331f7e243d3ff3c9ea63a2de8d4326ac6e7f45b8c8c2678d7",
   "policies": {
     "packages/browser/src/worker-policy.ts": {
       "sourceSha256": "d0b8651aacc7453e2d67ef314c021aaebfc0236fa42b771b6899219246100fe9",
@@ -284,6 +284,16 @@
           "DiskClearance.minimal",
           "DiskClearance.minimumTicks",
           "DiskClearance.impossible"
+        ]
+      }
+    ],
+    "chart-solvers": [
+      {
+        "module": "charts/HeadlessGeometry.lean",
+        "theorems": [
+          "HeadlessGeometry.stack_conserves",
+          "HeadlessGeometry.zero_keeps_offsets",
+          "HeadlessGeometry.world_copy_separation"
         ]
       }
     ]
