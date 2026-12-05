@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "runtimeCommit": "05fd8f6eacfabda347201a8de341e73c9adf10d7",
+  "runtimeCommit": "4b6a8cf9165b00cb830e730e07f3894c2c38d4af",
   "runtimeSha256": "121b3bfc001c76d331f7e243d3ff3c9ea63a2de8d4326ac6e7f45b8c8c2678d7",
   "policies": {
     "packages/browser/src/worker-policy.ts": {
