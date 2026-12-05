@@ -49,6 +49,11 @@ jobs:
           npm --prefix packages/static-host run build
           npm pack ./packages/browser ./packages/static-host --pack-destination target
           echo "$PWD/target/debug" >> "$GITHUB_PATH"
+      - name: Replay signed stack and longitude witnesses against the release solver
+        if: hashFiles('runtime/experiments/semiotic-4/crates/chart-solvers/Cargo.toml') != ''
+        run: |
+          cargo build --release --locked -p semiotic4-chart-solvers
+          python3 verification/charts/replay.py target/release/semiotic4-chart-solvers
       - name: Verify static scenes and packaged interactions
         run: |
           node scripts/check-static-schema.mjs
