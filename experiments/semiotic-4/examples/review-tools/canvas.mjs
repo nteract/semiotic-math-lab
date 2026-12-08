@@ -350,10 +350,14 @@ export function presentReview(
     pointer = { x: e.clientX, y: e.clientY }
     select(pick(pointer.x, pointer.y), pointer)
   })
-  on(root, "pointerleave", () => {
+  function leave() {
+    if (!pointer) return
     pointer = null
     select(null)
-  })
+  }
+  on(root, "pointerleave", leave)
+  // The clicked board may have redrawn before its old root receives pointerleave.
+  on(container, "pointerleave", leave)
   on(root, "focus", () => {
     pointer = null
     select(active ?? marks[0] ?? null)
@@ -362,8 +366,9 @@ export function presentReview(
   on(root, "click", (e) => {
     const m = pick(e.clientX, e.clientY)
     if (m) {
-      select(m, { x: e.clientX, y: e.clientY })
-      activate?.(m)
+      pointer = { x: e.clientX, y: e.clientY }
+      select(m, pointer)
+      activate?.(m, pointer)
       if (root.isConnected) paint()
     }
   })
@@ -428,9 +433,10 @@ export function presentReview(
     marks,
     get focusedMark() { return doc.activeElement === root ? active : null },
     refresh,
-    focus(mark) {
+    focus(mark, point = null) {
       root.focus({ preventScroll: true })
-      select(mark)
+      pointer = point
+      select(mark, point)
     },
     dispose() {
       observer.disconnect()

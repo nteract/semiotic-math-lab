@@ -299,11 +299,11 @@ function showTip(mark, side, point) {
     Math.max(6, Math.min(innerHeight - r.height - 6, y > r.height + 12 ? y - r.height - 9 : y + 12)) +
     "px"
 }
-function refocus(side, id) {
+function refocus(side, id, point) {
   const view = canvasViews[side]
   if (view) {
     const mark = view.marks.find(node => node.dataset.id === id)
-    if (mark) view.focus(mark)
+    if (mark) view.focus(mark, point)
     return
   }
   const marks = Array.from($(side).querySelectorAll(".body-mark"))
@@ -311,13 +311,14 @@ function refocus(side, id) {
   if (mark) {
     marks.forEach((node) => node.setAttribute("tabindex", node === mark ? "0" : "-1"))
     mark.focus({ preventScroll: true })
+    if (point) showTip(mark, side, point)
   }
 }
-function selectMark(side, id) {
+function selectMark(side, id, point) {
   selected = selected === id ? null : id
   focusedId = id
   draw()
-  refocus(side, id)
+  refocus(side, id, point)
 }
 for (const side of ["before", "after"]) {
   const plot = $(side)
@@ -328,7 +329,9 @@ for (const side of ["before", "after"]) {
     if (mark) showTip(mark, side, { x: event.clientX, y: event.clientY })
     else hideTip()
   })
-  plot.addEventListener("pointerleave", hideTip)
+  plot.addEventListener("pointerleave", () => {
+    if (!canvasViews[side] && tooltipAnchor?.side === side && tooltipAnchor.point) hideTip()
+  })
   plot.addEventListener("focusin", (event) => {
     const mark = target(event)
     if (mark) {
@@ -341,7 +344,7 @@ for (const side of ["before", "after"]) {
     const mark = target(event)
     if (mark) {
       halt()
-      selectMark(side, mark.dataset.id)
+      selectMark(side, mark.dataset.id, { x: event.clientX, y: event.clientY })
     }
   })
   plot.addEventListener("keydown", (event) => {
@@ -427,7 +430,7 @@ function renderBoard(side, state, title, caption, status, trace) {
       focusedId = mark.dataset.id
       showTip(mark,side,point)
     },
-    activate(mark) { halt(); selectMark(side,mark.dataset.id) }
+    activate(mark, point) { halt(); selectMark(side, mark.dataset.id, point) }
   })
 }
 function reference() {

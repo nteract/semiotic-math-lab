@@ -151,6 +151,40 @@ try {
           Math.max(0, b.y - hit.y, hit.y - b.y - b.height),
         ) < 60,
       );
+      await ref.bringToFront()
+      await ref.mouse.move(target.x, target.y)
+      await ref.evaluate(({ x, y, selector }) => {
+        const mark = document.elementFromPoint(x, y).closest(selector)
+        document.activeElement?.blur()
+        mark.focus({ preventScroll: true })
+      }, { x: target.x, y: target.y, selector: scenario.mark })
+      await ref.mouse.move(0, 0)
+      assert.equal(await referenceTip.innerText(), expected)
+      assert.ok(await referenceTip.isVisible(), tool + " SVG keyboard reading after pointer leave at " + width)
+      await ref.mouse.move(target.x, target.y)
+      await ref.mouse.down()
+      await ref.mouse.up()
+      assert.equal(await referenceTip.innerText(), expected)
+      assert.ok(await referenceTip.isVisible())
+      await ref.mouse.move(0, 0)
+      await referenceTip.waitFor({ state: "hidden", timeout: 3000 })
+      await ref.keyboard.press("Escape")
+      await live.bringToFront()
+      await live.mouse.move(hit.x, hit.y)
+      await plot.focus()
+      await plot.press("Home")
+      const pinned = await tip.innerText()
+      await live.mouse.move(0, 0)
+      assert.equal(await tip.innerText(), pinned)
+      assert.ok(await tip.isVisible(), tool + " Canvas keyboard reading after pointer leave at " + width)
+      await live.mouse.move(hit.x, hit.y)
+      await plot.press("Home")
+      await live.mouse.down()
+      await live.mouse.up()
+      assert.equal(await tip.innerText(), expected)
+      await live.mouse.move(0, 0)
+      await tip.waitFor({ state: "hidden", timeout: 3000 })
+      await plot.press("Escape")
       await plot.focus();
       await plot.press("Home");
       await tip.waitFor();

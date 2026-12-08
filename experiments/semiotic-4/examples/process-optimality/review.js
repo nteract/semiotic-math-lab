@@ -1,6 +1,5 @@
-import { presentOptimalPlot } from "../review-tools/optimal-plot.mjs"
+import { inspectOptimalPlot } from "../review-tools/optimal-plot.mjs"
 import { referenceLink } from "../review-tools/canvas.mjs"
-import { inspectPlot } from "../network-author/inspect-plot.js"
 import { initSolver } from "../network-author/solver.mjs"
 import { buildDrawing } from "../network-author/drawing.js"
 
@@ -96,7 +95,7 @@ const components = makeCase(
     (_, i) => (i % componentCount) * size + Math.floor(i / componentCount)
   )
 )
-const { plot, hide } = inspectPlot()
+const { present } = inspectOptimalPlot()
 
 async function start() {
   const embedded = $("embedded-wasm")
@@ -145,8 +144,7 @@ async function start() {
   }
   let input, result
   function draw() {
-    hide()
-    presentOptimalPlot(plot,
+    present(
       buildDrawing(
         result[$("drawing").value],
         { ...input, kind: "process" },
