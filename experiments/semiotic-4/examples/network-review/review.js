@@ -96,7 +96,9 @@ for (const side of ["before", "after"]) {
     if (mark) showTip(mark, { x: event.clientX, y: event.clientY })
     else hideTip()
   })
-  plot.addEventListener("pointerleave", hideTip)
+  plot.addEventListener("pointerleave", () => {
+    if (showing?.pointer && plot.contains(showing.mark)) hideTip()
+  })
   plot.addEventListener("focusin", (event) => {
     const mark = closestMark(event)
     if (mark) showTip(mark)

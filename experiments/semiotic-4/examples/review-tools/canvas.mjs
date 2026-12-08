@@ -345,15 +345,23 @@ export function presentReview(
     else root.removeAttribute("aria-describedby")
   }
   const events = new AbortController()
-  const on = (target, type, fn) => target.addEventListener(type, fn, { signal: events.signal })
+  const on = (target, type, fn, capture = false) => target.addEventListener(type, fn, { capture, signal: events.signal })
   on(root, "pointermove", (e) => {
     pointer = { x: e.clientX, y: e.clientY }
     select(pick(pointer.x, pointer.y), pointer)
   })
-  on(root, "pointerleave", () => {
+  function leave() {
+    if (!pointer) return
     pointer = null
     select(null)
-  })
+  }
+  on(root, "pointerleave", leave)
+  // Replacing a clicked board can detach its root before it receives pointerleave.
+  // Read the next real movement outside it before another board shows its own tooltip.
+  on(doc, "pointermove", event => {
+    if (pointer && !root.contains(event.target)) leave()
+  }, true)
+  on(container, "pointerleave", leave)
   on(root, "focus", () => {
     pointer = null
     select(active ?? marks[0] ?? null)
@@ -362,8 +370,9 @@ export function presentReview(
   on(root, "click", (e) => {
     const m = pick(e.clientX, e.clientY)
     if (m) {
-      select(m, { x: e.clientX, y: e.clientY })
-      activate?.(m)
+      pointer = { x: e.clientX, y: e.clientY }
+      select(m, pointer)
+      activate?.(m, pointer)
       if (root.isConnected) paint()
     }
   })
@@ -428,9 +437,10 @@ export function presentReview(
     marks,
     get focusedMark() { return doc.activeElement === root ? active : null },
     refresh,
-    focus(mark) {
+    focus(mark, point = null) {
       root.focus({ preventScroll: true })
-      select(mark)
+      pointer = point
+      select(mark, point)
     },
     dispose() {
       observer.disconnect()

@@ -1,12 +1,11 @@
 import { initSolver } from "../network-author/solver.mjs"
 import { buildDrawing } from "../network-author/drawing.js"
-import { presentOptimalPlot } from "../review-tools/optimal-plot.mjs"
+import { inspectOptimalPlot } from "../review-tools/optimal-plot.mjs"
 import { referenceLink } from "../review-tools/canvas.mjs"
-import { inspectPlot } from "../network-author/inspect-plot.js"
 
 const $ = (id) => document.getElementById(id)
 referenceLink(document.querySelector("header") ?? $("plot").parentElement)
-const { plot, hide, applyZoom } = inspectPlot()
+const { present, applyZoom } = inspectOptimalPlot()
 const labels = {
   avoidCrossings: "Crossing pairs",
   protectHeavyLinks: "Flow involved in crossings",
@@ -116,15 +115,14 @@ async function start() {
   for (const c of cases) $("case").add(new Option(c.title, c.id))
   let example, input, result
   function render() {
-    hide()
     const field = $("drawing").value
     const routing = field === "scene" ? result.routing : result.authoredRouting
     const scene = result[field] ?? result.authoredScene
     if (!scene) {
-      plot.replaceChildren()
+      present(null)
       return
     }
-    presentOptimalPlot(plot,
+    present(
       buildDrawing(
         scene,
         { ...input, kind: example.kind.replace(/-optimal$/, "") },
@@ -211,7 +209,7 @@ async function start() {
       $("status").textContent = e.message
       for (const id of ["upper", "lower", "gap"]) $(id).textContent = "—"
       $("metrics").replaceChildren()
-      plot.replaceChildren()
+      present(null)
       $("work").textContent = ""
       $("method").textContent = ""
     }
@@ -442,7 +440,7 @@ async function start() {
     }
     $("drawing").value = "scene"
     $("zoom").value = "100"
-    plot.style.width = "100%"
+    $("plot").style.width = "100%"
     $("viewport").scrollTo(0, 0)
     update()
   }
