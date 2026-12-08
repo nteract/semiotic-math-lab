@@ -345,7 +345,7 @@ export function presentReview(
     else root.removeAttribute("aria-describedby")
   }
   const events = new AbortController()
-  const on = (target, type, fn) => target.addEventListener(type, fn, { signal: events.signal })
+  const on = (target, type, fn, capture = false) => target.addEventListener(type, fn, { capture, signal: events.signal })
   on(root, "pointermove", (e) => {
     pointer = { x: e.clientX, y: e.clientY }
     select(pick(pointer.x, pointer.y), pointer)
@@ -356,7 +356,11 @@ export function presentReview(
     select(null)
   }
   on(root, "pointerleave", leave)
-  // The clicked board may have redrawn before its old root receives pointerleave.
+  // Replacing a clicked board can detach its root before it receives pointerleave.
+  // Read the next real movement outside it before another board shows its own tooltip.
+  on(doc, "pointermove", event => {
+    if (pointer && !root.contains(event.target)) leave()
+  }, true)
   on(container, "pointerleave", leave)
   on(root, "focus", () => {
     pointer = null

@@ -153,15 +153,17 @@ try {
       );
       await ref.bringToFront()
       await ref.mouse.move(target.x, target.y)
-      await ref.evaluate(({ x, y, selector }) => {
+      const focusReference = () => ref.evaluate(({ x, y, selector }) => {
         const mark = document.elementFromPoint(x, y).closest(selector)
         document.activeElement?.blur()
         mark.focus({ preventScroll: true })
       }, { x: target.x, y: target.y, selector: scenario.mark })
+      await focusReference()
       await ref.mouse.move(0, 0)
       assert.equal(await referenceTip.innerText(), expected)
       assert.ok(await referenceTip.isVisible(), tool + " SVG keyboard reading after pointer leave at " + width)
       await ref.mouse.move(target.x, target.y)
+      await focusReference()
       await ref.mouse.down()
       await ref.mouse.up()
       assert.equal(await referenceTip.innerText(), expected)
@@ -179,8 +181,13 @@ try {
       assert.ok(await tip.isVisible(), tool + " Canvas keyboard reading after pointer leave at " + width)
       await live.mouse.move(hit.x, hit.y)
       await plot.press("Home")
+      const selection = live.locator("#selection")
+      const previous = await selection.count() ? await selection.textContent() : null
       await live.mouse.down()
       await live.mouse.up()
+      if (previous !== null) {
+        await live.waitForFunction(value => document.getElementById("selection").textContent !== value, previous)
+      }
       assert.equal(await tip.innerText(), expected)
       await live.mouse.move(0, 0)
       await tip.waitFor({ state: "hidden", timeout: 3000 })
