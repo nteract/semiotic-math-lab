@@ -69,9 +69,9 @@ try {
   const errors = []
   page.on("pageerror", (e) => errors.push(e.message))
   if (!host) await page.route(/^https?:/, (r) => r.abort())
-  await page.goto(
-    process.argv[2] ?? new URL("examples/network-optimality/", host.url).href
-  )
+  const reference = new URL(process.argv[2] ?? "examples/network-optimality/",host?.url)
+  reference.searchParams.set("renderer","svg")
+  await page.goto(reference.href)
   await page.getByText("Optimum reached", { exact: true }).waitFor()
   async function inspect(type) {
     const marks = await page

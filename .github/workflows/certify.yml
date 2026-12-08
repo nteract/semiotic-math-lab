@@ -106,6 +106,7 @@ jobs:
         run: |
           node scripts/pack-network-review.mjs target/network-review.html
           for engine in chromium firefox webkit; do
+            REVIEW_BROWSER="$engine" node scripts/check-lab-canvases.mjs network-review target/network-review.html
             NETWORK_BROWSER="$engine" node scripts/check-network-review.mjs
           done
           node scripts/check-network-review.mjs "file://$PWD/target/network-review.html"
@@ -125,6 +126,7 @@ jobs:
           python3 scripts/study-process-optimality.py target/release/semiotic4-network
           node scripts/pack-network-author.mjs target/network-author.wasm target/process-optimality.html --process-optimality
           for engine in chromium firefox webkit; do
+            REVIEW_BROWSER="$engine" node scripts/check-lab-canvases.mjs process-optimality target/process-optimality.html
             NETWORK_BROWSER="$engine" node scripts/check-process-optimality.mjs
           done
           node scripts/check-process-optimality.mjs "file://$PWD/target/process-optimality.html"
@@ -137,6 +139,7 @@ jobs:
         run: |
           node scripts/pack-network-author.mjs target/network-author.wasm target/network-optimality.html --network-optimality
           for engine in chromium firefox webkit; do
+            REVIEW_BROWSER="$engine" node scripts/check-lab-canvases.mjs network-optimality target/network-optimality.html
             NETWORK_BROWSER="$engine" node scripts/check-network-optimality.mjs
           done
           node scripts/check-network-optimality.mjs "file://$PWD/target/network-optimality.html"
@@ -582,6 +585,7 @@ jobs:
           mkdir -p target
           node scripts/pack-physics-review.mjs target/physics-review.html
           for engine in chromium firefox webkit; do
+            REVIEW_BROWSER="$engine" node scripts/check-lab-canvases.mjs physics-review target/physics-review.html
             PHYSICS_BROWSER="$engine" node scripts/check-physics-review.mjs
           done
           node scripts/check-physics-review.mjs "file://$PWD/target/physics-review.html"

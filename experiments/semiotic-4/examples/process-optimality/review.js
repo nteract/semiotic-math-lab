@@ -1,8 +1,11 @@
+import { presentOptimalPlot } from "../review-tools/optimal-plot.mjs"
+import { referenceLink } from "../review-tools/canvas.mjs"
 import { inspectPlot } from "../network-author/inspect-plot.js"
 import { initSolver } from "../network-author/solver.mjs"
 import { buildDrawing } from "../network-author/drawing.js"
 
 const $ = (id) => document.getElementById(id)
+referenceLink(document.querySelector("header") ?? $("plot").parentElement)
 const fmt = (v) => v.toLocaleString("en-US")
 const features = [
   ["avoidCrossings", "crossings", "Crossing transfer pairs"],
@@ -143,7 +146,7 @@ async function start() {
   let input, result
   function draw() {
     hide()
-    plot.replaceChildren(
+    presentOptimalPlot(plot,
       buildDrawing(
         result[$("drawing").value],
         { ...input, kind: "process" },

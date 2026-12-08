@@ -73,7 +73,9 @@ try {
   const errors = []
   page.on("pageerror", (e) => errors.push(e.message))
   if (!host) await page.route(/^https?:/, (r) => r.abort())
-  await page.goto(url)
+  const reference = new URL(url)
+  reference.searchParams.set("renderer","svg")
+  await page.goto(reference.href)
   await page.getByText("Global minimum reached").waitFor()
   assert.equal(await page.locator("#gap").innerText(), "0")
   assert.match(await page.locator("#work").innerText(), /^0 subset states/)

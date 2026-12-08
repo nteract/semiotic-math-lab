@@ -180,6 +180,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1340, height: 940 } })
   page.on("pageerror", (error) => errors.push(error.message))
   if (url.protocol === "file:") await page.context().setOffline(true)
+  url.searchParams.set("renderer","svg")
   await page.goto(url.href)
   await page.locator("#review").waitFor({ state: "visible" })
   const galleryURL = new URL(url.searchParams.get("gallery") || "./verified.gallery.json", url).href

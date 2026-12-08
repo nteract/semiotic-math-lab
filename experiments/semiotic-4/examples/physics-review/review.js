@@ -1,3 +1,4 @@
+import { presentReview, referenceLink } from "../review-tools/canvas.mjs"
 import { board, bodyColor, nameOf, scores } from "./board.js"
 
 const $ = (id) => document.getElementById(id)
@@ -40,6 +41,8 @@ let cases,
   displayed = {}
 const inputs = ["chart", "example", "priority", "comparison"].map($)
 const tooltip = $("tip")
+referenceLink(document.querySelector("header"))
+const canvasViews = {}
 
 function options(select, values, selectedValue) {
   select.replaceChildren(...values.map(([value, label]) => new Option(label, value)))
@@ -274,6 +277,12 @@ function showTip(mark, side, point) {
     "px"
 }
 function refocus(side, id) {
+  const view = canvasViews[side]
+  if (view) {
+    const mark = view.marks.find(node => node.dataset.id === id)
+    if (mark) view.focus(mark)
+    return
+  }
   const marks = Array.from($(side).querySelectorAll(".body-mark"))
   const mark = marks.find((node) => node.dataset.id === id)
   if (mark) {
@@ -291,6 +300,7 @@ for (const side of ["before", "after"]) {
   const plot = $(side)
   const target = (event) => event.target.closest?.(".body-mark")
   plot.addEventListener("pointermove", (event) => {
+    if (event.target.closest("[data-review-canvas]")) return
     const mark = target(event)
     if (mark) showTip(mark, side, { x: event.clientX, y: event.clientY })
     else hideTip()
@@ -376,9 +386,20 @@ function renderBoard(side, state, title, caption, status, trace) {
     if (focusedId) mark.setAttribute("tabindex", mark.dataset.id === focusedId ? "0" : "-1")
   }
   $(side).replaceChildren(root)
+  canvasViews[side] = presentReview(root, {
+    selector: ".body-mark", tooltip,
+    inspect(mark, point) {
+      if (!mark) return hideTip()
+      focusedId = mark.dataset.id
+      showTip(mark,side,point)
+    },
+    activate(mark) { halt(); selectMark(side,mark.dataset.id) }
+  })
 }
 function reference() {
   const r = variant.reference ?? current.reference
+  canvasViews.before?.dispose()
+  canvasViews.before = undefined
   displayed.before = null
   $("before-title").textContent = r.label || "Released chart"
   $("before-status").textContent = "Semiotic reference"

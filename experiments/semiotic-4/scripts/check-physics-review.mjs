@@ -177,6 +177,7 @@ try {
   const errors = []
   page.on("pageerror", (e) => errors.push(e.message))
   if (url.protocol === "file:") await page.context().setOffline(true)
+  url.searchParams.set("renderer","svg")
   await page.goto(url.href)
   await page.locator("#review").waitFor({ state: "visible" })
   const embedded = await page.locator("#embedded-gallery").count()
@@ -341,6 +342,7 @@ try {
     link.searchParams.set("view", "motion")
     link.searchParams.set("priority", "fidelity")
     link.searchParams.set("comparison", "reference")
+    link.searchParams.set("renderer","svg")
     await page.goto(link.href)
     await page.locator("#review").waitFor({ state: "visible" })
     assert.equal(await page.locator("#chart").inputValue(), c.chart)
@@ -379,6 +381,7 @@ try {
     const link = new URL(url)
     link.searchParams.set("example", mechanical.id)
     link.searchParams.set("priority", "fidelity")
+    link.searchParams.set("renderer","svg")
     await page.goto(link.href)
     await page.locator("#review").waitFor({ state: "visible" })
     assert.equal(await page.locator("#example").inputValue(), mechanical.id)
