@@ -117,7 +117,7 @@ summary:focus-visible {
 #sample-reading p {
   font-size: 0.86rem;
 }
-#sample-rows svg {
+#sample-rows svg, #sample-rows canvas {
   width: 48px;
   height: 30px;
   vertical-align: middle;

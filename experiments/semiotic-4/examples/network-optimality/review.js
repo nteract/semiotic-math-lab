@@ -1,8 +1,11 @@
 import { initSolver } from "../network-author/solver.mjs"
 import { buildDrawing } from "../network-author/drawing.js"
+import { presentOptimalPlot } from "../review-tools/optimal-plot.mjs"
+import { referenceLink } from "../review-tools/canvas.mjs"
 import { inspectPlot } from "../network-author/inspect-plot.js"
 
 const $ = (id) => document.getElementById(id)
+referenceLink(document.querySelector("header") ?? $("plot").parentElement)
 const { plot, hide, applyZoom } = inspectPlot()
 const labels = {
   avoidCrossings: "Crossing pairs",
@@ -121,7 +124,7 @@ async function start() {
       plot.replaceChildren()
       return
     }
-    plot.replaceChildren(
+    presentOptimalPlot(plot,
       buildDrawing(
         scene,
         { ...input, kind: example.kind.replace(/-optimal$/, "") },

@@ -1,3 +1,4 @@
+import { presentReview, referenceLink } from "../review-tools/canvas.mjs"
 import { chart, families, graphModel, nameOf, priorities } from "./chart.js"
 
 const $ = (id) => document.getElementById(id)
@@ -9,6 +10,8 @@ const panel = (key) => document.querySelector("#" + key + " .plot")
 let cases, currentCase, variant, model, selection
 let showing = null
 const tooltip = $("mark-tip")
+referenceLink(document.querySelector("header"))
+let canvases = []
 
 function element(tag, text) {
   const item = document.createElement(tag)
@@ -73,6 +76,7 @@ function applySelection(selected) {
     mark.setAttribute("aria-pressed", String(active))
     mark.dataset.dim = String(Boolean(selection && !active))
   }
+  for (const view of canvases) view?.paint()
   $("selection").textContent = selection
     ? "Selected · " + model.describe(selection.type, selection.id).replaceAll("\n", " · ")
     : ""
@@ -87,6 +91,7 @@ function closestMark(event) {
 for (const side of ["before", "after"]) {
   const plot = panel(side)
   plot.addEventListener("pointermove", (event) => {
+    if (event.target.closest("[data-review-canvas]")) return
     const mark = closestMark(event)
     if (mark) showTip(mark, { x: event.clientX, y: event.clientY })
     else hideTip()
@@ -106,6 +111,11 @@ for (const side of ["before", "after"]) {
   })
   plot.addEventListener("keydown", (event) => {
     const mark = closestMark(event)
+    if (event.key === "Escape" && event.target.closest("[data-review-canvas]")) {
+      applySelection(null)
+      hideTip()
+      return
+    }
     if (!mark || event.altKey || event.ctrlKey || event.metaKey) return
     const chain = [...plot.querySelectorAll(".network-mark")]
     const index = chain.indexOf(mark)
@@ -125,6 +135,8 @@ for (const side of ["before", "after"]) {
 }
 function refreshTip() {
   if (!showing) return
+  const view = canvases.find(view => view?.marks.includes(showing.mark))
+  if (view) { view.refresh(); return }
   if (!showing.pointer) {
     showTip(showing.mark)
     return
@@ -297,6 +309,15 @@ function draw() {
   $("after-title").textContent = result.status === "exhaustive" ? "Optimized order" : "Best order found"
   panel("before").replaceChildren(chart(frame, before, model, baselineName))
   panel("after").replaceChildren(chart(frame, after, model, $("after-title").textContent))
+  canvases = ["before","after"].map(side => {
+    const root = panel(side).querySelector("svg")
+    if (!root) return
+    return presentReview(root, {
+      selector: ".network-mark", tooltip, activate,
+      selected: mark => !selection || same(selection,identity(mark)),
+      inspect: (mark,point) => mark ? showTip(mark,point) : hideTip()
+    })
+  })
   $("description").textContent = currentCase.description ?? ""
   $("dag-key").hidden =
     request.kind !== "dag" ||

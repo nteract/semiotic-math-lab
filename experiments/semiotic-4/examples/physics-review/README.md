@@ -1,5 +1,8 @@
 # PhysicsFrame review
 
+The interactive view paints the solver geometry on Canvas. Use the plot cursor or hover a mark to inspect its source. **Open SVG reference** shows the independent vector drawing. **Save SVG** downloads the current reference with its presentation.
+
+
 The gallery plays a Rust trajectory one tick at a time and lets you compare ways of placing its final disks. Each chart also has a static rendering from the published Semiotic 3.15.0 package. The checked-in gallery includes the native input, complete trajectory, placement scores, chart observations and proof receipts for each example.
 
 From `experiments/semiotic-4`, run the following command and open [the review](http://127.0.0.1:4180/). The Physics CI artifact `semiotic-4-physics-review` contains the same review in a single HTML file you can open offline.

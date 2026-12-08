@@ -1,3 +1,4 @@
+import { presentReview, referenceLink, reviewRenderer } from "../review-tools/canvas.mjs"
 import { board, bodyColor, nameOf, scores } from "./board.js"
 
 const $ = (id) => document.getElementById(id)
@@ -40,6 +41,8 @@ let cases,
   displayed = {}
 const inputs = ["chart", "example", "priority", "comparison"].map($)
 const tooltip = $("tip")
+referenceLink(document.querySelector("header"))
+const canvasViews = {}
 
 function options(select, values, selectedValue) {
   select.replaceChildren(...values.map(([value, label]) => new Option(label, value)))
@@ -194,6 +197,7 @@ function sampleReading() {
     "Each decision sends a ball left or right. The right-branch probability is " +
     sample.branchProbability * 100 +
     "%. The number of right turns determines the final bin."
+  const accent = getComputedStyle($("sample-rows")).getPropertyValue("--accent").trim()
   $("sample-rows").replaceChildren(
     ...sample.balls.map((ball) => {
       const row = el("tr"),
@@ -201,20 +205,42 @@ function sampleReading() {
         path = el("td")
       label.scope = "row"
       row.dataset.id = ball.id
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
-      svg.setAttribute("aria-hidden", "true")
       const n = ball.turns.length
-      svg.setAttribute("viewBox", [-n - 1, -1, n * 2 + 2, n + 2].join(" "))
-      const line = document.createElementNS(svg.namespaceURI, "polyline")
       let x = 0
-      const points = ["0,0"]
+      const points = [[0, 0]]
       for (const [i, right] of ball.turns.entries()) {
         x += right ? 1 : -1
-        points.push(x + "," + (i + 1))
+        points.push([x, i + 1])
       }
-      line.setAttribute("points", points.join(" "))
-      svg.append(line)
-      path.append(svg, turnsText(ball))
+      const canvas = document.createElement("canvas")
+      const ctx = reviewRenderer === "canvas" && canvas.getContext("2d")
+      if (ctx) {
+        const ratio = devicePixelRatio || 1
+        canvas.width = Math.round(48 * ratio)
+        canvas.height = Math.round(30 * ratio)
+        canvas.setAttribute("aria-hidden", "true")
+        const scale = Math.min(48 / (n * 2 + 2), 30 / (n + 2))
+        ctx.scale(canvas.width / 48, canvas.height / 30)
+        ctx.translate(24, (30 - n * scale) / 2)
+        ctx.scale(scale, scale)
+        ctx.strokeStyle = accent
+        ctx.lineWidth = 1.75 / scale
+        ctx.beginPath()
+        ctx.moveTo(0, 0)
+        for (const [x, y] of points.slice(1)) ctx.lineTo(x, y)
+        ctx.stroke()
+        path.append(canvas)
+      } else {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+        svg.setAttribute("aria-hidden", "true")
+        svg.setAttribute("viewBox", [-n - 1, -1, n * 2 + 2, n + 2].join(" "))
+        const line = document.createElementNS(svg.namespaceURI, "polyline")
+        line.setAttribute("points", points.join(" "))
+        svg.setAttribute("aria-label", ball.id + " peg turns")
+        svg.append(line)
+        path.append(svg)
+      }
+      path.append(turnsText(ball))
       row.append(label, path, el("td", ball.pathRights), el("td", ball.side), el("td", ball.bin + 1))
       return row
     })
@@ -274,6 +300,12 @@ function showTip(mark, side, point) {
     "px"
 }
 function refocus(side, id) {
+  const view = canvasViews[side]
+  if (view) {
+    const mark = view.marks.find(node => node.dataset.id === id)
+    if (mark) view.focus(mark)
+    return
+  }
   const marks = Array.from($(side).querySelectorAll(".body-mark"))
   const mark = marks.find((node) => node.dataset.id === id)
   if (mark) {
@@ -291,6 +323,7 @@ for (const side of ["before", "after"]) {
   const plot = $(side)
   const target = (event) => event.target.closest?.(".body-mark")
   plot.addEventListener("pointermove", (event) => {
+    if (event.target.closest("[data-review-canvas]")) return
     const mark = target(event)
     if (mark) showTip(mark, side, { x: event.clientX, y: event.clientY })
     else hideTip()
@@ -312,6 +345,16 @@ for (const side of ["before", "after"]) {
     }
   })
   plot.addEventListener("keydown", (event) => {
+    if (event.target.closest("[data-review-canvas]")) {
+      if (["Home", "End", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) halt()
+      if (event.key === "Escape" && selected !== null) {
+        selected = null
+        draw()
+        refocus(side, focusedId)
+        hideTip()
+      }
+      return
+    }
     const mark = target(event)
     if (!mark) return
     if (event.key === "Escape") {
@@ -344,6 +387,7 @@ for (const side of ["before", "after"]) {
 function repositionTip() {
   if (!hovering || !tooltipAnchor) return
   const { side, point } = tooltipAnchor
+  if (canvasViews[side]) { canvasViews[side].refresh(); return }
   if (
     hovering.isConnected &&
     (point
@@ -376,9 +420,20 @@ function renderBoard(side, state, title, caption, status, trace) {
     if (focusedId) mark.setAttribute("tabindex", mark.dataset.id === focusedId ? "0" : "-1")
   }
   $(side).replaceChildren(root)
+  canvasViews[side] = presentReview(root, {
+    selector: ".body-mark", tooltip,
+    inspect(mark, point) {
+      if (!mark) return hideTip()
+      focusedId = mark.dataset.id
+      showTip(mark,side,point)
+    },
+    activate(mark) { halt(); selectMark(side,mark.dataset.id) }
+  })
 }
 function reference() {
   const r = variant.reference ?? current.reference
+  canvasViews.before?.dispose()
+  canvasViews.before = undefined
   displayed.before = null
   $("before-title").textContent = r.label || "Released chart"
   $("before-status").textContent = "Semiotic reference"
