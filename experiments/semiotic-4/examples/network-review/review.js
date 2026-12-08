@@ -111,6 +111,11 @@ for (const side of ["before", "after"]) {
   })
   plot.addEventListener("keydown", (event) => {
     const mark = closestMark(event)
+    if (event.key === "Escape" && event.target.closest("[data-review-canvas]")) {
+      applySelection(null)
+      hideTip()
+      return
+    }
     if (!mark || event.altKey || event.ctrlKey || event.metaKey) return
     const chain = [...plot.querySelectorAll(".network-mark")]
     const index = chain.indexOf(mark)

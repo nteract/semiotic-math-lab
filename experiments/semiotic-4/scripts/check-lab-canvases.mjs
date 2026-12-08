@@ -46,13 +46,27 @@ try {
     await other.locator(scenario.mark).first().waitFor({ state: "attached" });
     const downloads = ref.locator("details").filter({ has: ref.getByText("Save SVG", { exact: true }) });
     await downloads.locator("summary").click();
+    if (tool === "physics-review") {
+      await ref.locator("#targets").check()
+      await other.waitFor()
+    }
+    const downloadLabel = await other.evaluate(svg => "Download " + (svg.getAttribute("aria-label") || svg.querySelector("title")?.textContent || "Chart"))
     const [file] = await Promise.all([
       ref.waitForEvent("download"),
-      downloads.getByRole("button").first().click(),
+      downloads.getByRole("button", {name: downloadLabel, exact:true}).last().click(),
     ]);
     const saved = await readFile(await file.path(), "utf8");
     assert.match(saved, /<svg\b/);
     assert.doesNotMatch(saved, /<canvas\b/);
+    if (tool === "physics-review") {
+      assert.ok(await ref.evaluate(source => {
+        const copy = new DOMParser().parseFromString(source, "image/svg+xml")
+        const active = document.querySelector("#after svg")
+        return copy.querySelectorAll("path,circle,line").length === active.querySelectorAll("path,circle,line").length &&
+          copy.querySelector(".dot")?.style.vectorEffect === "non-scaling-stroke"
+      }, saved), "the download includes the displayed targets and non-scaling outlines")
+      await ref.locator("#targets").uncheck()
+    }
     await downloads.locator("summary").click();
     for (const width of [1100, 650]) {
       await Promise.all([
@@ -87,6 +101,13 @@ try {
         }
       }, scenario.mark);
       assert.ok(target, tool + " reference has reachable " + scenario.mark);
+      let pixel
+      if (tool === "physics-review") {
+        const { PNG } = createRequire(import.meta.url)("playwright-core/lib/utilsBundle")
+        const raster = PNG.sync.read(await ref.screenshot({scale:"css"}))
+        const offset = 4 * (Math.floor(target.y) * raster.width + Math.floor(target.x))
+        pixel = [...raster.data.subarray(offset, offset+3)]
+      }
       await ref.mouse.move(target.x, target.y);
       const tip = live.locator(scenario.tip),
         referenceTip = ref.locator(scenario.tip);
@@ -98,12 +119,17 @@ try {
         return {
           x: b.left + p.fx * b.width,
           y: b.top + p.fy * b.height,
-          ink: c
+          rgba: [...c
             .getContext("2d")
-            .getImageData(Math.floor(p.fx * c.width), Math.floor(p.fy * c.height), 1, 1).data[3],
+            .getImageData(Math.floor(p.fx * c.width), Math.floor(p.fy * c.height), 1, 1).data],
         };
       }, target);
-      assert.ok(hit.ink, tool + " paints the source geometry");
+      assert.ok(hit.rgba[3], tool + " paints the source geometry")
+      if (pixel) {
+        assert.ok(pixel.some((value,i) => Math.abs(value-[251,250,244][i]) > 32), "physics foreground differs from the board")
+        assert.ok(pixel.every((value,i) => Math.abs(value-hit.rgba[i]) < 26),
+          "Canvas body RGB " + hit.rgba + " matches reference " + pixel)
+      }
       await live.mouse.move(hit.x, hit.y);
       await tip.waitFor({ timeout: 3000 }).catch(async (error) => {
         const surface = await live.evaluate(
@@ -131,8 +157,49 @@ try {
       const first = await tip.innerText();
       await plot.press("ArrowRight");
       assert.notEqual(await tip.innerText(), first);
+      if (tool === "physics-review" || tool === "network-review") {
+        const reading = await tip.innerText()
+        await live.evaluate(() => window.scrollBy(0, 12))
+        await live.waitForFunction(({selector,reading}) => {
+          const tip = document.querySelector(selector)
+          return !tip.hidden && tip.textContent === reading
+        }, {selector:scenario.tip,reading})
+        await plot.press("Enter")
+        assert.match(await live.locator("#selection").innerText(), /Selected/)
+      }
       await plot.press("Escape");
       await tip.waitFor({ state: "hidden" });
+      if (tool === "physics-review" || tool === "network-review")
+        assert.equal(await live.locator("#selection").innerText(), "")
+    }
+  }
+  if (tool === "physics-review") {
+    await live.locator("#motion").click()
+    await live.locator("#play").click()
+    const plot = live.locator("#after [data-review-canvas]")
+    await plot.press("Home")
+    assert.equal(await live.locator("#play").getAttribute("aria-pressed"), "false")
+    const tick = await live.locator("#tick").inputValue()
+    await live.waitForTimeout(250)
+    assert.equal(await live.locator("#tick").inputValue(), tick)
+    await live.locator("#chart").selectOption("GaltonBoardChart")
+    await live.locator("#example").selectOption("galton-sample")
+    await live.locator("#sample-reading summary").click()
+    const gallery = JSON.parse(await live.locator("#embedded-gallery").textContent())
+    const balls = gallery.cases.find(c => c.id === "galton-sample").sample.balls
+    for (const ball of balls) {
+      const path = live.locator("#sample-rows tr").filter({has:live.getByRole("rowheader",{name:ball.id,exact:true})})
+      assert.ok(await path.locator("canvas").evaluate((canvas, turns) => {
+        const ctx = canvas.getContext("2d"), n = turns.length, scale = Math.min(48 / (2*n+2), 30 / (n+2))
+        let x = 0
+        return turns.every((right, i) => {
+          const next = x + (right ? 1 : -1)
+          const px = Math.floor((24 + (x + next) * scale / 2) * canvas.width / 48)
+          const py = Math.floor(((30 - n * scale) / 2 + (i + .5)*scale) * canvas.height / 30)
+          x = next
+          return ctx.getImageData(px,py,1,1).data[3] > 0
+        })
+      }, ball.turns), ball.id + " paints each seeded turn")
     }
   }
   assert.deepEqual(errors, []);
