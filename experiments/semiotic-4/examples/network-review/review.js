@@ -130,6 +130,8 @@ for (const side of ["before", "after"]) {
 }
 function refreshTip() {
   if (!showing) return
+  const view = canvases.find(view => view?.marks.includes(showing.mark))
+  if (view) { view.refresh(); return }
   if (!showing.pointer) {
     showTip(showing.mark)
     return

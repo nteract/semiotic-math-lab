@@ -354,6 +354,7 @@ for (const side of ["before", "after"]) {
 function repositionTip() {
   if (!hovering || !tooltipAnchor) return
   const { side, point } = tooltipAnchor
+  if (canvasViews[side]) { canvasViews[side].refresh(); return }
   if (
     hovering.isConnected &&
     (point
