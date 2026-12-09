@@ -1,0 +1,59 @@
+name: Window readings and indexed pages
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/window-readings.yml
+      - experiments/semiotic-4/verification/**
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/window-readings.yml
+      - experiments/semiotic-4/verification/**
+  workflow_call:
+    inputs:
+      proof_sha:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  readings:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: nteract/semiotic-math-lab
+          ref: ${{ inputs.proof_sha || github.event.pull_request.head.sha || github.sha }}
+          path: lab
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22.23.2
+      - name: Prepare the two proof kernels
+        working-directory: lab/experiments/semiotic-4
+        run: bash verification/setup-lean.sh "$RUNNER_TEMP/window-lean" --kernel-only
+      - if: github.repository == 'nteract/semiotic'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: product
+          persist-credentials: false
+      - name: Audit theorems, mutations and generated policy
+        run: |
+          . "$RUNNER_TEMP/window-lean/kernel-env.sh"
+          check=lab/experiments/semiotic-4/verification/window-readings/check.sh
+          if [[ -d product ]]; then
+            bash "$check" product/experiments/semiotic-4/packages/communication/window-threshold.mjs
+          else
+            bash "$check"
+          fi
+      - name: Replay the public reader against the candidate native renderer
+        if: github.repository == 'nteract/semiotic'
+        working-directory: product/experiments/semiotic-4
+        run: |
+          cargo build --locked --release -p semiotic4-static --bin semiotic4-static
+          node "$GITHUB_WORKSPACE/lab/experiments/semiotic-4/verification/window-readings/replay.mjs" target/release/semiotic4-static packages/communication/answer.mjs
