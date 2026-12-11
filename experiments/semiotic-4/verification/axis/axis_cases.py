@@ -28,7 +28,15 @@ def cases():
 
     category_labels = [label(64*(20*i+10) - 32*static_width(text), 64*(20*i+10) + 32*static_width(text))
                        for i, text in enumerate(categories)]
+    # Two long endpoint labels compete with three short interior readings.
+    named = [label(0, 5, 4), label(1, 2, 3), label(3, 7, 3),
+             label(8, 9, 3), label(6, 10, 4)]
+    # Every label in a round step is required. The dense rung overlaps.
+    dense = [label(0, 4, 3, True), label(2, 6, 3, True), label(5, 9, 3, True)]
+    coarse = [label(0, 4, 3, True), label(5, 9, 3, True)]
     return [
+        ("named-ticks-keep-most-before-endpoints", dict(gap=0, plans=[plan(named)])),
+        ("round-ticks-choose-a-whole-feasible-rung", dict(gap=0, plans=[plan(dense), plan(coarse)])),
         ("bar-category-model-at-120px", dict(gap=640, plans=[plan(category_labels)])),
         ("irregular-widths", dict(gap=2, plans=[plan(uneven)])),
         ("pins-and-plan-penalties", dict(gap=2, plans=compare)),
