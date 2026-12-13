@@ -145,4 +145,27 @@ theorem peakShift (a b c d k : Int) :
     max (max (a+k) (b+k)) (max (c+k) (d+k)) = max (max a b) (max c d) + k := by
   omega
 
+-- Only the population total and the three *inclusive* pair weights
+-- are known. Slack is mass in at most one of the three sets. A witness
+-- always exists by assigning all slack to the empty membership.
+theorem tripleWeight (n ab ac bc t : Nat) :
+    (∃ x y z slack : Nat, x + t = ab ∧ y + t = ac ∧ z + t = bc ∧
+      x + y + z + t + slack = n) ↔
+    (ab + ac + bc - n + 1) / 2 ≤ t ∧ t ≤ min ab (min ac bc) := by
+  constructor
+  · rintro ⟨x, y, z, s, h1, h2, h3, h4⟩
+    omega
+  · intro h
+    exact ⟨ab - t, ac - t, bc - t, n + 2*t - (ab + ac + bc), by omega,
+      by omega, by omega, by omega⟩
+
+-- Keeping the source recovers losses and joint answers. Direct is a
+-- second, declared utility for avoiding a calculation. It can be lost
+-- even when the underlying question is still answerable.
+theorem keepSource (gain loss joint directGain directLoss cost extra : Int) :
+    gain - loss + (directGain - directLoss) - cost ≤
+      gain + joint + directGain - (cost + extra) ↔
+    extra ≤ loss + joint + directLoss := by
+  omega
+
 end Metaphors

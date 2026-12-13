@@ -7,4 +7,5 @@ run_cmd auditGuarantees [``Analogies.add_dot, ``Analogies.scale_dot, ``Analogies
   ``Analogies.prune, ``Analogies.minimum, ``Analogies.interval, ``Analogies.recover,
   ``Metaphors.common, ``Metaphors.retain, ``Metaphors.complement, ``Metaphors.step,
   ``Metaphors.oneCell, ``Metaphors.opposite, ``Metaphors.collision,
-  ``Metaphors.crossing, ``Metaphors.levelAnchor, ``Metaphors.peakShift]
+  ``Metaphors.crossing, ``Metaphors.levelAnchor, ``Metaphors.peakShift,
+  ``Metaphors.tripleWeight, ``Metaphors.keepSource]

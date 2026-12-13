@@ -12,7 +12,7 @@ for module in Analogies Metaphors AxiomPolicy Audit; do
 done
 roots=()
 while read -r root; do roots+=("$root"); done < <(sed -n 's/^EXPORTED //p' Audit.log)
-test "${#roots[@]}" -eq 21
+test "${#roots[@]}" -eq 23
 sh "$here/../recheck-export.sh" Audit "${roots[@]}"
 if [[ -f Replay.lean ]]; then
   lean -DwarningAsError=true -o Replay.olean Replay.lean
@@ -29,6 +29,8 @@ python3 "$here/../check-theorem-mutations.py" "$here" "$work" <<'JSON'
   ["let either panel answer a shared question", "Metaphors", "common", "Reads a q ∧ Reads b q", "Reads a q ∨ Reads b q"],
   ["omit a binary axis", "Metaphors", "step", "p.length + s.length + 1 = n", "p.length + s.length + 2 = n"],
   ["allow odd inconsistencies", "Metaphors", "crossing", "((g : Int) - d) % 2 = 0", "True"],
+  ["round down a fractional bound", "Metaphors", "tripleWeight", "bc - n + 1", "bc - n + 0"],
+  ["ignore the value of joint answers", "Metaphors", "keepSource", "extra ≤ loss + joint", "extra ≤ loss + 0"],
   ["supply a constant label", "Metaphors", "levelAnchor", "level w + k)", "level w + 0)"]
 ]
 JSON

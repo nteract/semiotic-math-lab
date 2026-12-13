@@ -108,6 +108,16 @@ for (const [n, order, adjacent, cost] of [[2,1,false,1],[3,2,true,2],[3,2,false,
   replay(a,trial.shown,ids)
   if (cost > 1) replay(trial.pinned.answers.find(a => a.status === "ambiguous"),[...trial.shown,ids.at(-1)],ids)
 }
-await writeFile(output, "import Analogies\nopen Analogies\nset_option maxRecDepth 6000\nset_option maxHeartbeats 5000000\n" +
+// Check both runtime endpoints at once against all possible triple
+// amounts, including a case whose intermediate sum exceeds 2^53.
+const { tripleWeightRange } = await import(new URL("packages/layout-feed/record-frame.mjs", base))
+const m = Number.MAX_SAFE_INTEGER
+for (const [n, ab, ac, bc] of [[8,4,3,2],[4,1,1,1],[0,0,0,0],[6,6,4,4],[m,m,m,m]]) {
+  const { low, high } = tripleWeightRange(n, ab, ac, bc)
+  goals.push("(∀ t : Nat, (∃ x y z slack : Nat, x+t = " + ab + " ∧ y+t = " + ac +
+    " ∧ z+t = " + bc + " ∧ x+y+z+t+slack = " + n + ") ↔ " + int(low) + " ≤ t ∧ t ≤ " + int(high) + ")")
+  proofs.push("(fun t => Metaphors.tripleWeight " + [n,ab,ac,bc].join(" ") + " t)")
+}
+await writeFile(output, "import Analogies\nimport Metaphors\nopen Analogies\nset_option maxRecDepth 6000\nset_option maxHeartbeats 5000000\n" +
   "theorem AnalogyReplay.checked :\n  " + goals.join(" ∧\n  ") + " :=\n  ⟨" + proofs.join(",\n  ") + "⟩\n")
-console.log("Generated", goals.length, "Lean obligations for the ledger and binary profile experiments")
+console.log("Generated", goals.length, "Lean obligations for the ledger, binary profiles and triple weights")
