@@ -50,6 +50,9 @@ const goals = [], proofs = []
 function replay(answer, visible, keys = routes) {
   const view = list(visible.map(vector)), q = vector(answer.question)
   if (answer.status === "recoverable") {
+    // Two names can have equal incidence vectors. The recipe must use
+    // the names actually disclosed to this reader as well as the right math.
+    for (const { mark } of answer.terms) assert.ok(visible.includes(mark), "Unavailable formula term: " + mark)
     const terms = list(answer.terms.map(t => "(" + int(t.weight) + "," + vector(t.mark) + ")"))
     goals.push("Answers " + view + " [" + q + "]")
     proofs.push("transfer " + view + " " + q + " " + terms + " " + int(answer.divisor) +
@@ -98,7 +101,11 @@ for (const [n, order, adjacent, cost] of [[2,1,false,1],[3,2,true,2],[3,2,false,
   const expected = ids.filter(id => [...id].filter(v => v === "1").length <= order && !(adjacent && id === "101"))
   assert.deepEqual(trial.shown, expected.map(id => "all-" + id))
   const bridge = trial.result.bridge
+  const offered = ids.filter(id => !expected.includes(id) && [...id].filter(bit => bit === "0").length <= 1)
+  assert.deepEqual(trial.annotations, offered)
   assert.equal(bridge.annotations.length, cost)
+  assert.equal(new Set(bridge.annotations).size, cost, "Repeated annotation")
+  for (const id of bridge.annotations) assert.ok(trial.annotations.includes(id), "Unavailable annotation: " + id)
   assert.deepEqual(bridge.answers.map(a => a.question), ids)
   for (const a of bridge.answers) {
     assert.equal(a.status, "recoverable")
