@@ -2,6 +2,8 @@
 
 This repository owns Semiotic 4’s formal models, source extraction, independent proof kernels, reference oracles, comparative studies and verified galleries. The shipping library lives in [nteract/semiotic](https://github.com/nteract/semiotic/tree/experiment/semiotic-4-rust-lean/experiments/semiotic-4).
 
+[Comparing charts](experiments/semiotic-4/verification/analogies/README.md) asks when a chart preserves the answer to a question, how to exhibit what it lost and which annotations recover it.
+
 ## Reproduce the laboratory
 
 Read `runtime.lock.json` for the exact shipping source revision. Clone the two repositories into sibling directories, then run these commands from this repository with Node 22 or newer, Git and tar available.
