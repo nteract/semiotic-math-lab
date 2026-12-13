@@ -10,6 +10,14 @@ Take two tables of nonnegative whole counts with the same cell order. If every a
 - `prune` rules out every set of annotations silent on a counterexample. `minimum` proves smallest cardinality given a working set, valid counterexamples and coverage of every cheaper option.
 - `interval` and `recover` give the attainable range for one cell of a two-by-two table with fixed margins and the reconstruction of the others. For 100 loans with 60 from Hill and 45 returned to Hill, the Hill-to-Hill cell can be any whole number from 5 through 45. The crossing count is 105 minus twice that cell.
 
+## Extending the comparison
+
+[Metaphors.lean](Metaphors.lean) lifts the comparison from additive readings to arbitrary observations. `common` characterizes what either chart can disclose by itself. The equality of an answer propagates along chains whose steps may alternate between the two charts. `retain` and `complement` separate this from what the charts can disclose together. Projecting two Boolean fields to one field each provides a minimal example where a question needs both.
+
+For any number of binary attributes, `step` propagates a difference across the binary cube when two tables agree on every margin omitting one attribute. `oneCell` proves that the all-true cell fixes the entire table under that hypothesis. `collision` constructs two nonnegative tables that agree on all those margins and disagree at every cell. With four attributes the hypothesis requires all four three-way margins. Pairwise panels no longer suffice.
+
+`crossing` proves the range and parity condition for two nonnegative directed counts given their net and gross values. Further restrictions apply to fixed margins. `levelAnchor` proves recovery from relative levels and a statistic equivariant under an additive shift. `peakShift` checks the peak example for four readings. These results do not assume a probability distribution.
+
 ## Replay
 
 Use the [lab toolchain](../lean-environment.md) with Lean, leanexport, nanoda_bin and Python on PATH. Run the following from this directory. Point `runtime` at a checkout of the corresponding Semiotic 4 experiment with the comparison API and book example.
@@ -22,6 +30,6 @@ node replay.mjs "$runtime" "$work/Replay.lean"
 bash check.sh "$work/Replay.lean"
 ```
 
-The replay calls the built public WebAssembly host, checks the marks against a separate specification on all 41 feasible tables, and reconstructs all four routes from either sufficient note. It generates Lean obligations for the returned recipes and exchanges, including the unsuccessful note. Run `bash check.sh` alone for the general theorems, axiom audit, external kernel check and negative mutations.
+The replay calls the built public WebAssembly host, checks the marks against a separate specification on all 41 feasible tables, and reconstructs all four routes from either sufficient note. It generates Lean obligations for the returned recipes and exchanges, including the unsuccessful note. It also checks all successful binary reconstruction formulas, each initial obstruction sampled by the harness, and failures after revealing only the all-true cell in the adjacent-pair and four-attribute pairwise cases. The general rank argument for menu size is in the runtime guide. The replay checks concrete recoveries and obstructions. The rank argument remains a paper proof. Run `bash check.sh` alone for the general theorems, axiom audit, external kernel check and negative mutations.
 
 The proof concerns exact integer readings. It assumes the author supplied the right cells and disclosed quantities. The replay checks this example. It does not certify arbitrary Rust executions, floating-point evaluation, visual perception or learning. This experiment is separate from the pinned graduation receipt.

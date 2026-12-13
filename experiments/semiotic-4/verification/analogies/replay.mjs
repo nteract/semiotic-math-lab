@@ -47,7 +47,7 @@ function int(n) { assert.ok(Number.isSafeInteger(n)); return n < 0 ? "(" + n + "
 function list(items) { return "[" + items.join(",") + "]" }
 function vector(id) { assert.ok(Object.hasOwn(rows, id)); return list(rows[id].map(int)) }
 const goals = [], proofs = []
-function replay(answer, visible) {
+function replay(answer, visible, keys = routes) {
   const view = list(visible.map(vector)), q = vector(answer.question)
   if (answer.status === "recoverable") {
     const terms = list(answer.terms.map(t => "(" + int(t.weight) + "," + vector(t.mark) + ")"))
@@ -58,8 +58,8 @@ function replay(answer, visible) {
     assert.equal(answer.status, "ambiguous")
     const changes = new Map(answer.exchange.map(({ record, delta }) => [record, delta]))
     assert.equal(changes.size, answer.exchange.length)
-    for (const id of changes.keys()) assert.ok(routes.includes(id))
-    const z = list(routes.map(key => int(changes.get(key) ?? 0)))
+    for (const id of changes.keys()) assert.ok(keys.includes(id))
+    const z = list(keys.map(key => int(changes.get(key) ?? 0)))
     goals.push("(¬ Answers " + view + " [" + q + "])")
     proofs.push("obstruction " + view + " [" + q + "] " + q + " " + z +
       " (by decide) (by unfold Silent; decide) (by decide)")
@@ -85,6 +85,29 @@ for (const id of ["home", "counter", "balance"]) {
     group(trial.bridge.answers, routes, [...stacks,id], "rrrr")
   }
 }
-await writeFile(output, "import Analogies\nopen Analogies\nset_option maxRecDepth 6000\n" +
+// Independent incidence vectors for the binary profile study. Recheck
+// every successful decoding and a concrete failure after pinning only 1111.
+const { compareProfiles } = await import(new URL("examples/binary-profiles.mjs", base))
+for (const [n, order, adjacent, cost] of [[2,1,false,1],[3,2,true,2],[3,2,false,1],[4,2,false,5],[4,3,false,1]]) {
+  const trial = compareProfiles(reader, composeMarks, n, order, adjacent)
+  const ids = Array.from({ length: 2 ** n }, (_, i) => i.toString(2).padStart(n,"0"))
+  for (const id of ids) {
+    rows[id] = ids.map(key => Number(key === id))
+    rows["all-" + id] = ids.map(key => Number([...id].every((v,i) => v === "0" || key[i] === "1")))
+  }
+  const expected = ids.filter(id => [...id].filter(v => v === "1").length <= order && !(adjacent && id === "101"))
+  assert.deepEqual(trial.shown, expected.map(id => "all-" + id))
+  const bridge = trial.result.bridge
+  assert.equal(bridge.annotations.length, cost)
+  assert.deepEqual(bridge.answers.map(a => a.question), ids)
+  for (const a of bridge.answers) {
+    assert.equal(a.status, "recoverable")
+    replay(a,[...trial.shown, ...bridge.annotations],ids)
+  }
+  const a = trial.result.answers.find(a => a.status === "ambiguous")
+  replay(a,trial.shown,ids)
+  if (cost > 1) replay(trial.pinned.answers.find(a => a.status === "ambiguous"),[...trial.shown,ids.at(-1)],ids)
+}
+await writeFile(output, "import Analogies\nopen Analogies\nset_option maxRecDepth 6000\nset_option maxHeartbeats 5000000\n" +
   "theorem AnalogyReplay.checked :\n  " + goals.join(" ∧\n  ") + " :=\n  ⟨" + proofs.join(",\n  ") + "⟩\n")
-console.log("Generated", goals.length, "Lean obligations from the packaged API, unchanged across 41 tables")
+console.log("Generated", goals.length, "Lean obligations for the ledger and binary profile experiments")
