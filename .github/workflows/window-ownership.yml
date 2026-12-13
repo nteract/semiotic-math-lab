@@ -1,0 +1,57 @@
+name: Event-time window ownership
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/window-ownership.yml
+      - experiments/semiotic-4/verification/**
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/window-ownership.yml
+      - experiments/semiotic-4/verification/**
+  workflow_call:
+    inputs:
+      proof_sha:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  ownership:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: nteract/semiotic-math-lab
+          ref: ${{ inputs.proof_sha || github.event.pull_request.head.sha || github.sha }}
+          path: lab
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: nteract/semiotic
+          ref: ${{ github.repository == 'nteract/semiotic' && (github.event.pull_request.head.sha || github.sha) || '7645202b542c31dee4661d9605125dd186c9a907' }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: product/.node-version
+      - name: Prepare the two proof kernels
+        working-directory: lab/experiments/semiotic-4
+        run: bash verification/setup-lean.sh "$RUNNER_TEMP/window-lean" --kernel-only
+      - name: Build native and WASM renderers
+        working-directory: product/experiments/semiotic-4
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo build --locked --release -p semiotic4-static --bin semiotic4-static
+          cargo build --locked --release --target wasm32-unknown-unknown -p semiotic-static-wasm
+      - name: Check the grid against an independent scan and replay renderer counts in Lean
+        working-directory: product/experiments/semiotic-4
+        run: |
+          . "$RUNNER_TEMP/window-lean/kernel-env.sh"
+          proof="$GITHUB_WORKSPACE/lab/experiments/semiotic-4/verification/window-ownership"
+          node "$proof/replay.mjs" target/release/semiotic4-static target/wasm32-unknown-unknown/release/semiotic_static_wasm.wasm "$RUNNER_TEMP/Replay.lean"
+          bash "$proof/check.sh" "$RUNNER_TEMP/Replay.lean"
