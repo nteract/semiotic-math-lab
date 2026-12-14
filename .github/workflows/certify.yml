@@ -269,6 +269,11 @@ jobs:
             runtime/experiments/semiotic-4/target/axis-v3-proof.json
           if-no-files-found: error
 
+      - name: Prove when heading sectors preserve separation
+        run: |
+          . "$RUNNER_TEMP/axis-lean/kernel-env.sh"
+          bash verification/motion-evidence/check.sh
+
       - name: Prove worker request and framework attachment lifetimes
         run: |
           . "$RUNNER_TEMP/axis-lean/kernel-env.sh"
