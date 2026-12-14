@@ -109,6 +109,10 @@ async function exercise(origin, arm, key, count, reference, files, memoryWorkloa
           })
         }
         const canvas = sections[0].querySelector("canvas")
+        // Paging focuses the first record on each new page. With ten charts
+        // the last table can scroll the first plot far outside the viewport.
+        // Return to that plot before measuring the real pointer coordinates.
+        canvas.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" })
         const box = canvas.getBoundingClientRect()
         const x = (mark[1] + plotRect.x) / viewport.width,
           y = (mark[2] + plotRect.y) / viewport.height
@@ -120,6 +124,8 @@ async function exercise(origin, arm, key, count, reference, files, memoryWorkloa
           1
         ).data
         must(a > 0 && b > r, "missing painted mark")
+        const hit = { x: box.x + x * box.width, y: box.y + y * box.height }
+        must(sections[0].contains(document.elementFromPoint(hit.x, hit.y)), "first chart is outside pointer reach")
         const { start, acquired, prepared, mounted, ready } = window.fixed
         return {
           start,
@@ -127,7 +133,7 @@ async function exercise(origin, arm, key, count, reference, files, memoryWorkloa
           prepared,
           mounted,
           ready,
-          hit: { x: box.x + x * box.width, y: box.y + y * box.height },
+          hit,
           png: canvas.toDataURL(),
           resources: [
             performance.getEntriesByType("navigation")[0],
