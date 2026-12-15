@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "runtimeCommit": "8894bfdf2c4a8d01cef11dcdd664a96a274831fc",
-  "runtimeSha256": "ee24b3c98e4f7a07ef9fe41fa47f3cc99b4c5d99369ada45a9492cfc319bb77b",
+  "runtimeCommit": "963aa10fa5e74d660025f1c3535b48cf5037bc78",
+  "runtimeSha256": "2c6f1c2d73f3a8e878512520c236bf2851b85ea7fb9ccc06534b2cbfbff7e803",
   "policies": {
     "packages/browser/src/worker-policy.ts": {
       "sourceSha256": "d0b8651aacc7453e2d67ef314c021aaebfc0236fa42b771b6899219246100fe9",
