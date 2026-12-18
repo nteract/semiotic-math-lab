@@ -90,3 +90,16 @@ done
 ```
 
 Each receipt states its objective and search space. The verification job also checks forged claims, and the browser job exercises the same profiles against the native solver on the chart fixtures. [Profile scopes and experiments](../../contracts/network-optimality.md)
+
+## Adaptive treemap replay
+
+Use the runtime's `scripts/check-treemap-adaptive.mts` after building the native network CLI and chart-feeds. Save its stdout as JSONL. From this directory, point `cases` to that file and run
+
+```sh
+python3 check_treemap_adaptive.py --witnesses /tmp/treemap-witnesses.jsonl < "$cases"
+python3 test_treemap_adaptive.py < "$cases"
+```
+
+The runtime compares native and release WASM bytes before emitting each line. The checker re-creates the ordered candidate pool from the input, including failed and duplicate attempts. It uses rational strip prices and a 90-digit quadratic root calculation, checks the rounded scenes, recomputes costs and compares every score and tie break. The witness file records the reconstructed grid, strip lengths, arm assignments, root brackets, ordered traversal, ranking and request and output hashes. It stays outside the runtime payload.
+
+This replay covers the stateless fixtures with defaults, explicitly ordered aims or explicit goals. Task expansion and prior state are outside this checker. The grid traces are reconstructed independently. They are not extracted Rust traces or a Lean certificate.
