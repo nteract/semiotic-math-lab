@@ -58,6 +58,9 @@ def windmill(box, masses, witness):
     x0, y0, x1, y1 = box
     l, r = [edge(x0, x1, z) for z in (left, x)]
     t, u = [edge(y0, y1, z) for z in (top, bottom)]
+    # With extreme weights the quantized root can invert the center.
+    # Reject the proposal before trying to tile or validate its children.
+    require(x0 < l < r < x1 and y0 < t < u < y1, "invalid grid extent")
     return [(x0,y0,r,t), (r,y0,x1,u), (l,u,x1,y1), (x0,t,l,y1), (l,t,r,u)]
 
 

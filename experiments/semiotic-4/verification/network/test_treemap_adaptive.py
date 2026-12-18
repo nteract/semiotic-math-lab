@@ -15,11 +15,19 @@ def mutate(data, path, replacement):
 
 
 def check(lines):
-    require(len(lines) == 15, "incomplete pilot corpus")
-    pair = [(json.loads(row["request"]), json.loads(row["output"]), replay(row))
-            for row in lines if [n.get("value") for n in json.loads(row["request"])["nodes"]]
-            == [None, 110, 92, 70, 41, 1] and "goals" not in json.loads(row["request"])
-            and json.loads(row["request"])["tiling"].get("searchBudget") == 4]
+    require(len(lines) == 16, "incomplete pilot corpus")
+    pair, inverted = [], []
+    for row in lines:
+        request, report = json.loads(row["request"]), json.loads(row["output"])
+        values = [node.get("value") for node in request["nodes"]]
+        if (values == [None, 110, 92, 70, 41, 1] and "goals" not in request
+                and request["tiling"].get("searchBudget") == 4):
+            pair.append((request, report, replay(row)))
+        if values == [None, 1, 999997, 1, 1000000, 332]:
+            replay(row)
+            inverted.append(report["tilingReport"]["rejections"][0])
+    require(inverted == [dict(plan="Windmill 0/1/0", reason="invalid grid extent")],
+            "missing inverted center regression")
     require(len(pair)==2, "missing priority pair")
     (_,_,a), (request,report,b) = pair
     require(a["trace"] == b["trace"] and len(a["trace"]) == 8, "different pools")
