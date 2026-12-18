@@ -121,6 +121,18 @@ jobs:
             NETWORK_BROWSER="$engine" node scripts/check-network-author.mjs
           done
           node scripts/check-network-author.mjs "file://$PWD/target/network-author.html"
+      - name: Replay adaptive treemaps from native and release WASM
+        run: |
+          node scripts/check-treemap-adaptive.mts > target/treemap-adaptive.jsonl
+          python3 verification/network/check_treemap_adaptive.py --witnesses target/treemap-witnesses.jsonl < target/treemap-adaptive.jsonl
+          python3 verification/network/test_treemap_adaptive.py < target/treemap-adaptive.jsonl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: semiotic-4-treemap-replay
+          path: |
+            runtime/experiments/semiotic-4/target/treemap-adaptive.jsonl
+            runtime/experiments/semiotic-4/target/treemap-witnesses.jsonl
+          if-no-files-found: error
       - name: Verify and package the process Sankey optimality experiment
         run: |
           python3 scripts/study-process-optimality.py target/release/semiotic4-network
