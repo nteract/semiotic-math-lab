@@ -10,8 +10,8 @@ const inputs = [
 ]
 const nativeSource = { version: 3, chart: "line", plot: { width: 120, height: 80 }, rows: inputs }
 const sourceId = "certification-line"
-function scene(offset, limit) {
-  const bytes = execFileSync(renderer, ["semantics", String(offset), String(limit)], { input: JSON.stringify(nativeSource) })
+function scene(offset, limit, source = nativeSource) {
+  const bytes = execFileSync(renderer, ["semantics", String(offset), String(limit)], { input: JSON.stringify(source) })
   return JSON.parse(bytes.toString())
 }
 let cases = 0
@@ -21,7 +21,8 @@ function check(page, question, expected, citations, revision) {
   assert.equal(response.status, expected, JSON.stringify(request))
   assert.deepEqual(response.citations.map(item => item.id), citations, JSON.stringify(request))
   const visible = citations.filter(id => inputs.find(row => row.id === id).y !== null)
-  assert.deepEqual(response.annotations.map(item => item.pointId), expected === "answered" ? visible : [])
+  const callouts = question.kind === "extreme" ? visible.slice(0, 1) : visible
+  assert.deepEqual(response.annotations.map(item => item.pointId), expected === "answered" ? callouts : [])
   if (["incomplete", "stale-source", "not-found"].includes(expected)) assert.equal(response.chart, null)
   cases++
   return response
@@ -47,7 +48,7 @@ for (let offset = 0; offset < inputs.length; offset++) {
       }
     }
     const extreme = check(page, { kind: "extreme", operation: "max", column: 1 },
-      complete ? "answered" : "incomplete", complete ? ["C"] : [])
+      complete ? "answered" : "incomplete", complete ? ["C", "D"] : [])
     if (complete) assert.deepEqual(extreme.extreme, { value: 22, tiedRows: 2 })
   }
 }
@@ -57,7 +58,8 @@ const question = { sourceId, question: { kind: "extreme", operation: "max", colu
 const partial = await observeChartAnswer(owner, question, { pageSize: 1, maxRows: 3 })
 assert.equal(partial.status, "incomplete")
 const full = await observeChartAnswer(owner, question, { pageSize: 1, maxRows: 4 })
-assert.deepEqual(full.citations.map(({ id }) => id), ["C"])
+assert.deepEqual(full.citations.map(({ id }) => id), ["C", "D"])
+assert.deepEqual(full.annotations.map(({ pointId }) => pointId), ["C"])
 assert.deepEqual(full.extreme, { value: 22, tiedRows: 2 })
 const changed = await observeChartAnswer({ ...owner, semanticScene(offset, limit) {
   const page = scene(offset, limit)
@@ -68,4 +70,14 @@ assert.equal(changed.status, "stale-source")
 assert.deepEqual(changed.citations, [])
 const unversioned = await observeChartAnswer({ semanticScene: scene }, question, { pageSize: 1, maxRows: 4 })
 assert.equal(unversioned.status, "incomplete")
-console.log("Verified", cases, "answers and four multi-page reads through native geometry and the candidate package")
+
+// The citation budget limits the evidence shown, never the population counted.
+const rows = Array.from({ length: 10 }, (_, x) => ({ id: "row-" + x, x, y: 12 }))
+const crowded = answerChart(scene(0, rows.length, { ...nativeSource, rows }), question)
+assert.equal(crowded.status, "answered")
+assert.deepEqual(crowded.extreme, { value: 12, tiedRows: rows.length })
+const firstEight = rows.slice(0, 8).map(row => row.id)
+assert.deepEqual(crowded.citations.map(item => item.id), firstEight)
+assert.deepEqual(crowded.table.rows.map(row => row.id), firstEight)
+assert.deepEqual(crowded.annotations.map(item => item.pointId), [rows[0].id])
+console.log("Verified", cases + 1, "answers and four multi-page reads through native geometry and the candidate package")
