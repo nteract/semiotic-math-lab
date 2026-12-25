@@ -309,10 +309,10 @@ jobs:
             bash verification/communication/check.sh
           fi
 
-      - name: Prove minimum evidence for individual and linked charts
+      - name: Prove minimum evidence and replay publication of linked reports
         run: |
           . "$RUNNER_TEMP/axis-lean/kernel-env.sh"
-          bash verification/view-evidence/check.sh
+          bash verification/view-evidence/check.sh "$PWD"
 
       - name: Replay native window and fixed-bin packets in Lean and nanoda
         run: |

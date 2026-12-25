@@ -11,6 +11,16 @@ A case is a possible complete table. A signal is an observation, such as two exa
 
 The model assumes valid disclosures, the stated scope and the supplied costs. It does not prove reader comprehension, the physical legibility of marks, the generation of possible tables or conformance of a particular search implementation. The pinned runtime receipt is unchanged.
 
+## Publishing an order report
+
+[Publication.lean](Publication.lean) models a fully disclosed ledger of posted orders with exact integer amounts. Each request names a scope, generation and revision. Publication either keeps the previous report or installs the full projection. A stale stamp keeps the previous report even when the numeric revision matches. A current complete report is accepted.
+
+An ID and amount occur in a trace exactly when a corresponding posted order belongs to the group. Each newly published bar carries the requested revision and sums its trace. Splitting a ledger by any Boolean predicate conserves the signed total.
+
+[The replay](replay.mjs) sends both states of the regional ledger through native scatter, line and bar semantics. Lean checks the resulting points, daily totals and regional traces against the source. It also checks the correction and rejection of a delayed response, mixed report, wrong generation and lost zero-dollar gift.
+
+The bridge is trusted to select posted orders, supply the request stamp and translate the tables into Lean. It requires unique order IDs and orders days by first appearance. The proofs assume the supplied prior report. They do not verify browser concurrency, floating-point arithmetic, bridge code or the renderer implementation.
+
 ## Recheck
 
-In the lab’s Lean 4.36.0 kernel environment run `bash check.sh` here. This audits eight theorem roots, rechecks the exported terms in nanoda and requires three mutations to fail their named theorems.
+In the lab’s Lean 4.36.0 kernel environment run `bash check.sh` here. This audits fourteen theorem roots, rechecks the exported terms in nanoda and requires six mutations to fail their named theorems. Pass the assembled experiment directory as the first argument to include the seven native replay checks. They use the release builds of `semiotic4-static` and `semiotic4-scatter` there.
