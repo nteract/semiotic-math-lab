@@ -3,11 +3,13 @@ name: Event-time window ownership
 on:
   pull_request:
     paths:
+      - runtime.lock.json
       - .github/workflows/window-ownership.yml
       - experiments/semiotic-4/verification/**
   push:
     branches: [main]
     paths:
+      - runtime.lock.json
       - .github/workflows/window-ownership.yml
       - experiments/semiotic-4/verification/**
   workflow_call:
