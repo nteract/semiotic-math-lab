@@ -21,6 +21,14 @@ An ID and amount occur in a trace exactly when a corresponding posted order belo
 
 The bridge is trusted to select posted orders, supply the request stamp and translate the tables into Lean. It requires unique order IDs and orders days by first appearance. The proofs assume the supplied prior report. They do not verify browser concurrency, floating-point arithmetic, bridge code or the renderer implementation.
 
+## What survives disclosure and change
+
+[Disclosure.lean](Disclosure.lean) projects a complete group to a total, count and visible subset of inputs. It proves exact membership, conservation of the amount and count, completeness by count, the unit-weight count rule and the mean as an exact numerator and denominator, absent on an empty group. Changing one hidden ID to another can leave every reading unchanged. The ambiguity witness requires a fresh ID and two distinct hidden names. This model assumes the full count is known. It makes no privacy guarantee.
+
+The native replay checks count, fractional mean and untraced totals before and after the refund. Removing Gift from each returned mean trace preserves its sum and loses a contributor. The replay computes this projection itself. The native renderer still requires a complete trace or none. The two means are exactly representable half-integers. General floating-point accumulation remains outside this argument.
+
+Two further results address reusing a plan. Transfer requires an explicit map to previous cases, coverage of the new scope, preservation of the old distinctions and determination of the new answer by the old one. With fixed cases, scope and question, losing an answer is equivalent to collapsing a previously separated pair with different answers. Neither result asserts that a reused plan is still cheapest.
+
 ## Recheck
 
-In the lab’s Lean 4.36.0 kernel environment run `bash check.sh` here. This audits fourteen theorem roots, rechecks the exported terms in nanoda and requires six mutations to fail their named theorems. Pass the assembled experiment directory as the first argument to include the seven native replay checks. They use the release builds of `semiotic4-static` and `semiotic4-scatter` there.
+In the lab’s Lean 4.36.0 kernel environment run `bash check.sh` here. This audits 22 theorem roots, rechecks the exported terms in nanoda and requires nine mutations to fail their named theorems. Pass the assembled experiment directory as the first argument to include 15 native replay checks. They use the release builds of `semiotic4-static` and `semiotic4-scatter` there.

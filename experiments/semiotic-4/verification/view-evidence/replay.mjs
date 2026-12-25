@@ -40,7 +40,7 @@ function theorem(name, statement) {
   names.push("``" + name)
   console.log("theorem " + name + " : " + statement + " := by decide")
 }
-console.log("import Publication\nimport AxiomPolicy\nopen Publication\nset_option maxRecDepth 4096")
+console.log("import Disclosure\nimport AxiomPolicy\nopen Publication Disclosure\nset_option maxRecDepth 4096")
 for (const revision of [1, 2]) {
   const rows = regionalOrders(revision === 2, true).filter(row => row.amount !== null)
   assert.equal(new Set(rows.map(r => r.id)).size, rows.length)
@@ -75,6 +75,41 @@ for (const revision of [1, 2]) {
       list(trace.inputs, r => "(" + quote(r.sourceId) + ", " + integer(r.value) + ")")].join(", ") + ")"
   }) + "⟩")
   theorem("ledger" + revision, result + " = project " + stamp + " " + source)
+
+  // Use two native inputs so the fractional means (-2.5 and -3.5) are
+  // represented exactly in binary. Check the returned contributors as well.
+  const pair = rows.filter(row => ["Gift", "Refund"].includes(row.id))
+  assert.equal(pair.length, 2)
+  const inputs = pair.map(row => ({ sourceId: row.id, value: row.amount }))
+  const encode = entries => list(entries, r => "(" + quote(r.sourceId) + ", " + integer(r.value) + ")")
+  const pairName = "pair" + revision
+  console.log("def " + pairName + " : List Input := " + encode(inputs))
+  const summary = (aggregate, value, contributors) => {
+    const row = { id: "posted", category: "posted", value }
+    if (contributors) row.barTrace = { revision, unit: "USD", aggregate, inputs: contributors }
+    const [out] = read("bar", [row])
+    const trace = out.details?.barTrace
+    if (contributors) {
+      assert.equal(trace.revision, revision)
+      assert.equal(trace.aggregate, aggregate)
+      assert.equal(trace.unit, "USD")
+    } else assert.equal(trace, undefined)
+    return { value: out.cells[1], entries: trace?.inputs ?? [] }
+  }
+  const count = summary("count", pair.length, inputs.map(r => ({ ...r, value: 1 })))
+  const mean = summary("mean", sum(pair) / pair.length, inputs)
+  const totals = summary("sum", sum(pair))
+  theorem("count" + revision, encode(count.entries) + " = " + pairName + ".map (fun r => (r.1, (1 : Int))) ∧ net " +
+    encode(count.entries) + " = " + integer(count.value))
+  theorem("mean" + revision, encode(mean.entries) + " = " + pairName +
+    " ∧ (disclose (fun _ => false) " + pairName + ").mean = some (" + integer(mean.value * 2) + ", 2)")
+  theorem("totals" + revision, "(disclose (fun _ => false) " + pairName + ").visible = " + encode(totals.entries) +
+    " ∧ net " + pairName + " = " + integer(totals.value))
+  // This is a projection of a complete native trace. The native host does
+  // not accept a truncated trace as evidence for a complete total.
+  const partial = encode(mean.entries.filter(r => r.sourceId !== "Gift"))
+  theorem("hiddenZero" + revision, '(disclose (fun id => id != "Gift") ' + pairName + ").visible = " + partial +
+    " ∧ net " + partial + " = net " + pairName + " ∧ (" + partial + " : List Input).length < " + pairName + ".length")
 }
 theorem("correction", "publish result1 s2 rows2 (some result2) = result2")
 theorem("delayed", "publish result2 s2 rows2 (some result1) = result2")
