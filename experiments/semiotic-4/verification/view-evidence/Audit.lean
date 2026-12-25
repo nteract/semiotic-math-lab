@@ -1,9 +1,12 @@
+import Margin
 import ViewEvidence
 import Publication
 import Disclosure
 import AxiomPolicy
 
 run_cmd auditGuarantees [
+  ``Margin.deltas, ``Margin.move, ``Margin.reverse,
+  ``Margin.partial_totals, ``Margin.required, ``Margin.recover,
   ``Disclosure.membership, ``Disclosure.conservation, ``Disclosure.complete_iff,
   ``Disclosure.mean_independent, ``Disclosure.units, ``Disclosure.ambiguous,
   ``ViewEvidence.transfer, ``ViewEvidence.lost_iff,

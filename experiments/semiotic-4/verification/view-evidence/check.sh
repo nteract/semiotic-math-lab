@@ -3,29 +3,32 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-cp "$here"/{ViewEvidence,Publication,Disclosure,Audit}.lean "$here/../proofs/AxiomPolicy.lean" "$work/"
+cp "$here"/{ViewEvidence,Publication,Disclosure,Margin,Audit}.lean "$here/../proofs/AxiomPolicy.lean" "$work/"
 if [[ $# -gt 0 ]]; then
   node "$here/replay.mjs" "$1" > "$work/Replay.lean"
 fi
 cd "$work"
 export LEAN_PATH=".:${LEAN_PATH:-}"
 lean --version | grep 'version 4.36.0'
-for module in ViewEvidence Publication Disclosure AxiomPolicy Audit; do
+for module in ViewEvidence Publication Disclosure Margin AxiomPolicy Audit; do
   lean -DwarningAsError=true -o "$module.olean" "$module.lean" > "$module.log" || { cat "$module.log" >&2; exit 1; }
 done
 roots=()
 while read -r root; do roots+=("$root"); done < <(sed -n 's/^EXPORTED //p' Audit.log)
-test "${#roots[@]}" -eq 22
+test "${#roots[@]}" -eq 28
 sh "$here/../recheck-export.sh" Audit "${roots[@]}"
 if [[ -f Replay.lean ]]; then
   lean -DwarningAsError=true -o Replay.olean Replay.lean > Replay.log || { cat Replay.log >&2; exit 1; }
   replay=()
   while read -r root; do replay+=("$root"); done < <(sed -n 's/^EXPORTED //p' Replay.log)
-  test "${#replay[@]}" -eq 15
+  test "${#replay[@]}" -eq 25
   sh "$here/../recheck-export.sh" Replay "${replay[@]}"
 fi
 python3 "$here/../check-theorem-mutations.py" "$here" "$work" <<'JSON'
 [
+  ["reverse the old gap","Margin","deltas","(t oldLeft - t oldRight)","(t oldRight - t oldLeft)"],
+  ["charge a move to one side","Margin","move","(t newRight + r)","(t newRight + 2 * r)"],
+  ["ignore a before value","Margin","required","(t oldLeft - t oldRight)","(t oldLeft - t oldLeft)"],
   ["ignore request identity","Publication","stale","if report = project s rows","if { report with stamp := s } = project s rows"],
   ["drop zero inputs","Publication","reachable","decide (key r = group)","decide (key r = group) && r.amount != 0"],
   ["expose hidden records","Disclosure","membership","rows.filter fun r => showId r.1","rows.filter fun r => !(showId r.1)"],
