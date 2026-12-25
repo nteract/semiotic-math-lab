@@ -1,3 +1,4 @@
+import Attribution
 import Margin
 import ViewEvidence
 import Publication
@@ -5,6 +6,8 @@ import Disclosure
 import AxiomPolicy
 
 run_cmd auditGuarantees [
+  ``Attribution.membership, ``Attribution.singleton, ``Attribution.unique,
+  ``Attribution.multiple, ``Attribution.records, ``Attribution.insufficient,
   ``Margin.deltas, ``Margin.move, ``Margin.reverse,
   ``Margin.partial_totals, ``Margin.required, ``Margin.recover,
   ``Disclosure.membership, ``Disclosure.conservation, ``Disclosure.complete_iff,

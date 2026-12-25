@@ -3,29 +3,31 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-cp "$here"/{ViewEvidence,Publication,Disclosure,Margin,Audit}.lean "$here/../proofs/AxiomPolicy.lean" "$work/"
+cp "$here"/{ViewEvidence,Publication,Disclosure,Margin,Attribution,Audit}.lean "$here/../proofs/AxiomPolicy.lean" "$work/"
 if [[ $# -gt 0 ]]; then
   node "$here/replay.mjs" "$1" > "$work/Replay.lean"
 fi
 cd "$work"
 export LEAN_PATH=".:${LEAN_PATH:-}"
 lean --version | grep 'version 4.36.0'
-for module in ViewEvidence Publication Disclosure Margin AxiomPolicy Audit; do
+for module in ViewEvidence Publication Disclosure Margin Attribution AxiomPolicy Audit; do
   lean -DwarningAsError=true -o "$module.olean" "$module.lean" > "$module.log" || { cat "$module.log" >&2; exit 1; }
 done
 roots=()
 while read -r root; do roots+=("$root"); done < <(sed -n 's/^EXPORTED //p' Audit.log)
-test "${#roots[@]}" -eq 28
+test "${#roots[@]}" -eq 34
 sh "$here/../recheck-export.sh" Audit "${roots[@]}"
 if [[ -f Replay.lean ]]; then
   lean -DwarningAsError=true -o Replay.olean Replay.lean > Replay.log || { cat Replay.log >&2; exit 1; }
   replay=()
   while read -r root; do replay+=("$root"); done < <(sed -n 's/^EXPORTED //p' Replay.log)
-  test "${#replay[@]}" -eq 25
+  test "${#replay[@]}" -eq 29
   sh "$here/../recheck-export.sh" Replay "${replay[@]}"
 fi
 python3 "$here/../check-theorem-mutations.py" "$here" "$work" <<'JSON'
 [
+  ["compare only the left contribution","Attribution","membership","decide (before k ≠ after k)","decide ((before k).1 ≠ (after k).1)"],
+  ["credit the first of several edits","Attribution","singleton","| [k] => some k","| k :: _ => some k"],
   ["reverse the old gap","Margin","deltas","(t oldLeft - t oldRight)","(t oldRight - t oldLeft)"],
   ["charge a move to one side","Margin","move","(t newRight + r)","(t newRight + 2 * r)"],
   ["ignore a before value","Margin","required","(t oldLeft - t oldRight)","(t oldLeft - t oldLeft)"],

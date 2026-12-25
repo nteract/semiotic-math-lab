@@ -11,7 +11,7 @@ const staticBin = resolve(runtime, "target/release/semiotic4-static")
 const scatterBin = resolve(runtime, "target/release/semiotic4-scatter")
 const names = []
 const quote = text => {
-  assert.match(text, /^[a-zA-Z]+$/)
+  assert.match(text, /^[a-zA-Z0-9-]+$/)
   return JSON.stringify(text)
 }
 const integer = n => {
@@ -40,7 +40,7 @@ function theorem(name, statement) {
   names.push("``" + name)
   console.log("theorem " + name + " : " + statement + " := by decide")
 }
-console.log("import Margin\nimport AxiomPolicy\nopen Publication Disclosure\nset_option maxRecDepth 4096")
+console.log("import Attribution\nimport AxiomPolicy\nopen Publication Disclosure\nset_option maxRecDepth 4096")
 for (const revision of [1, 2]) {
   const rows = regionalOrders(revision === 2, true).filter(row => row.amount !== null)
   assert.equal(new Set(rows.map(r => r.id)).size, rows.length)
@@ -118,8 +118,11 @@ theorem("wrongGeneration", "publish result1 s2 rows2 (some { result2 with stamp 
 theorem("lostGift", 'publish result1 s2 rows2 (some { result2 with bars := result2.bars.map fun b => (b.1, b.2.1, b.2.2.1, b.2.2.2.filter (fun i => i.1 != "Gift")) }) = result1')
 // Read the displayed totals from native bars and the two delta answers
 // independently from the runtime's contributor-based explanation.
-const { readingLedgers } = await import(pathToFileURL(resolve(runtime, "examples/ledger-readings.mjs")))
-for (const { id, before, after, change } of readingLedgers()) {
+const { readingLedgers, deliveryCase } = await import(pathToFileURL(resolve(runtime, "examples/ledger-readings.mjs")))
+const ledgers = readingLedgers()
+const cases = [...ledgers, deliveryCase("B12", 22)]
+const native = []
+for (const { id, before, after, change } of cases) {
   assert.ok(["books", "orders"].includes(id))
   assert.equal(change.status, "answered")
   const values = [before, after].flatMap(snapshot => {
@@ -136,6 +139,32 @@ for (const { id, before, after, change } of readingLedgers()) {
   const t = "(Margin.bars " + values.map(n => "(" + n + ")").join(" ") + ")"
   const [edit] = change.changes
   assert.equal(change.changes.length, 1)
+  const ids = before.evidence.records.map(r => r.id).sort()
+  assert.equal(new Set(ids).size, ids.length)
+  function encodeLedger({ evidence }, index) {
+    assert.deepEqual(evidence.records.map(r => r.id).sort(), ids)
+    const sums = [0, 0]
+    const branches = evidence.records.map(({ id, category, value, omission }) => {
+      assert.ok([change.left, change.right].includes(category))
+      if (omission) {
+        assert.equal(omission, "missingValue")
+        assert.equal(value, null)
+      } else integer(value)
+      const pair = [change.left, change.right].map((key, i) => {
+        const n = category === key ? value ?? 0 : 0
+        sums[i] += n
+        return integer(n)
+      })
+      return "if k = " + quote(id) + " then (" + pair.join(", ") + ") else "
+    })
+    assert.deepEqual(sums.map(integer), values.slice(index, index + 2))
+    return "(fun k => " + branches.join("") + "(0, 0))"
+  }
+  const alternate = native.length === ledgers.length
+  theorem((alternate ? "alternate" : id) + "Identity", "Attribution.identify " + list(ids, quote) +
+    " " + encodeLedger(before, 0) + " " + encodeLedger(after, 2) + " = some " + quote(edit.sourceId))
+  native.push({ values: "([" + values.join(", ") + "] : List Int)", record: quote(edit.sourceId) })
+  if (alternate) continue
   const [a, b, c, d] = values.map(n => "(" + n + " : Int)")
   theorem(id + "Margins", a + " - " + b + " = " + integer(change.before.margin) + " ∧ " +
     c + " - " + d + " = " + integer(change.after.margin))
@@ -146,4 +175,6 @@ for (const { id, before, after, change } of readingLedgers()) {
   theorem(id + "Record", "Margin.shift " + t + " = (" + integer(edit.leftDelta) + " : Int) - (" +
     integer(edit.rightDelta) + ") ∧ Margin.shift " + t + " = " + integer(edit.shift))
 }
+const [, books, alternate] = native
+theorem("sameTotals", books.values + " = " + alternate.values + " ∧ " + books.record + " ≠ " + alternate.record)
 console.log("run_cmd auditGuarantees [" + names.join(", ") + "]")
