@@ -31,10 +31,12 @@ Two further results address reusing a plan. Transfer requires an explicit map to
 
 ## Recheck
 
-In the lab’s Lean 4.36.0 kernel environment run `bash check.sh` here. This audits 28 theorem roots, rechecks the exported terms in nanoda and requires twelve mutations to fail their named theorems. Pass the assembled experiment directory as the first argument to include 25 native replay checks. They use the release builds of `semiotic4-static` and `semiotic4-scatter` there.
+In the lab’s Lean 4.36.0 kernel environment run `bash check.sh` here. This audits 34 theorem roots, rechecks the exported terms in nanoda and requires fourteen mutations to fail their named theorems. Pass the assembled experiment directory as the first argument to include 29 native replay checks. They use the release builds of `semiotic4-static` and `semiotic4-scatter` there.
 
 ## Changes in the lead
 
 [Margin.lean](Margin.lean) models a change in a signed difference with exact integer totals. The change equals the left delta less the right delta. A transfer between the two sides changes the signed gap by twice the amount moved. Reversing the comparison preserves its absolute size. Contributor disclosure may vary as long as each total remains complete.
 
 For arbitrary integer totals, a plan limited to individual totals needs all four to recover the swing. A different observation plan can also work if its readings determine those totals. The necessity claim excludes known constraints and other signals such as a directly published difference. The replay compares native bar cells on both ledgers with the JavaScript margins, signed change, magnitude and each single-record delta independently. This checks concrete outputs without proving the bridge, number representation or record identity.
+
+[Attribution.lean](Attribution.lean) asks which record changed its contribution to the displayed totals. On a fixed roster the two contribution vectors per ID suffice. A returned ID is the unique change and two distinct changes force abstention. A transfer of either of two equal shipments produces identical totals, so even complete totals cannot identify the shipment. The replay checks the roster, reconciles the records against native bars and distinguishes the two alternative edits. This result concerns contributions, so an omitted amount and a posted zero both contribute zero. It establishes neither who made a change nor that the supplied roster is complete in the real world.
