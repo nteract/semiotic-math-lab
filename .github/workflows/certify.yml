@@ -47,7 +47,7 @@ jobs:
           cargo build --locked -p semiotic4-scatter -p semiotic4-static -p semiotic-motion
           npm --prefix packages/browser run build
           npm --prefix packages/static-host run build
-          npm pack ./packages/browser ./packages/static-host --pack-destination target
+          npm pack ./packages/host-core ./packages/browser ./packages/static-host --pack-destination target
           echo "$PWD/target/debug" >> "$GITHUB_PATH"
       - name: Replay signed stack and longitude witnesses against the release solver
         if: hashFiles('runtime/experiments/semiotic-4/crates/chart-solvers/Cargo.toml') != ''
@@ -452,7 +452,7 @@ jobs:
           npm --prefix packages/browser run build
           npm --prefix packages/static-host run build
           npm --prefix packages/layout-feed run build
-          npm pack ./packages/layout-feed ./packages/animation ./packages/static-host --pack-destination target
+          npm pack ./packages/host-core ./packages/layout-feed ./packages/animation ./packages/static-host --pack-destination target
       - name: Exercise ordinary data and push charts
         run: |
           node scripts/check-stream-families.mjs
@@ -518,13 +518,13 @@ jobs:
           echo "$RUNNER_TEMP/delivery-tools/node_modules/.bin" >> "$GITHUB_PATH"
           echo "NODE_PATH=$RUNNER_TEMP/delivery-tools/node_modules" >> "$GITHUB_ENV"
       - run: playwright install --with-deps --only-shell chromium firefox webkit
-      - name: Build release compilers and pack the three browser packages
+      - name: Build release compilers and pack the browser packages
         run: |
           cargo build --release --locked -p semiotic4-scatter -p semiotic4-static -p semiotic-motion
           npm --prefix packages/browser run build
           npm --prefix packages/static-host run build
           npm --prefix packages/snapshot run build
-          npm pack ./packages/browser ./packages/static-host ./packages/snapshot --pack-destination target
+          npm pack ./packages/host-core ./packages/browser ./packages/static-host ./packages/snapshot --pack-destination target
           echo "$PWD/target/release" >> "$GITHUB_PATH"
       - name: Validate snapshot schemas, digests and compiler parity
         run: node scripts/check-snapshot-artifact.mjs target/release/semiotic4-scatter

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { withDependencies } from "../scripts/packed-dependencies.mjs"
 import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises"
@@ -44,7 +45,7 @@ export async function installConsumer(work, tarballs) {
     "--no-audit",
     "--no-fund",
     "--package-lock=false",
-    ...tarballs,
+    ...withDependencies(tarballs),
     controlTar
   )
   return { consumer, controlTar }
@@ -108,7 +109,7 @@ export async function buildDelivery(work, host, snapshot, binary, smoke) {
   for (const n of smoke ? [128] : [128, 10000, 50000]) {
     const rows = Array.from({ length: n }, (_, id) => ({ id, x: id, y: (id * 71) % 997 }))
     const dynamic = JSON.stringify({
-      version: 2,
+      version: 3,
       capacity: n,
       plot,
       commands: [{ op: "replace", expectedRevision: 0, rows }]

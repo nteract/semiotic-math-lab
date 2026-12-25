@@ -3,11 +3,13 @@ name: Event-time window ownership
 on:
   pull_request:
     paths:
+      - runtime.lock.json
       - .github/workflows/window-ownership.yml
       - experiments/semiotic-4/verification/**
   push:
     branches: [main]
     paths:
+      - runtime.lock.json
       - .github/workflows/window-ownership.yml
       - experiments/semiotic-4/verification/**
   workflow_call:
@@ -30,10 +32,13 @@ jobs:
           ref: ${{ inputs.proof_sha || github.event.pull_request.head.sha || github.sha }}
           path: lab
           persist-credentials: false
+      - name: Read the certified runtime for standalone checks
+        id: runtime
+        run: echo "commit=$(jq -er '.commit' lab/runtime.lock.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: nteract/semiotic
-          ref: ${{ github.repository == 'nteract/semiotic' && (github.event.pull_request.head.sha || github.sha) || '7645202b542c31dee4661d9605125dd186c9a907' }}
+          ref: ${{ github.repository == 'nteract/semiotic' && (github.event.pull_request.head.sha || github.sha) || steps.runtime.outputs.commit }}
           path: product
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1

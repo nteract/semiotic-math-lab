@@ -8,7 +8,7 @@ const inputs = [
   { id: "A", x: 1, y: 0 }, { id: "B", x: 3, y: null },
   { id: "C", x: 2, y: 22 }, { id: "D", x: 3, y: 22 }
 ]
-const nativeSource = { version: 3, chart: "line", plot: { width: 120, height: 80 }, rows: inputs }
+const nativeSource = { version: 4, chart: "line", plot: { width: 120, height: 80 }, rows: inputs }
 const sourceId = "certification-line"
 function scene(offset, limit, source = nativeSource) {
   const bytes = execFileSync(renderer, ["semantics", String(offset), String(limit)], { input: JSON.stringify(source) })

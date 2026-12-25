@@ -61,7 +61,7 @@ add("retention", 0.1, 0.25, null, 0, [-0.3, 0.2, 0.6, 0.8, 1.3, 0.6], 3)
 
 function input(c, rows) {
   return {
-    version: 3,
+    version: 4,
     chart: "line",
     plot: { width: 300, height: 160 },
     rows,
@@ -116,12 +116,12 @@ function capture(c) {
     pushes.push(bytes)
     const ptr = api.static_input(bytes.length)
     new Uint8Array(api.memory.buffer, ptr, bytes.length).set(bytes)
-    assert.equal(fn(), 0)
+    assert.equal(fn(0), 0)
   }
   invoke(api.static_open, input(c, []))
   for (let i = 0; i < c.rows.length; i += 11)
     invoke(api.static_push, c.rows.slice(i, i + 11))
-  assert.equal(api.static_semantics(0, 512), 0)
+  assert.equal(api.static_semantics(0, 0, 512), 0)
   const wasm = Buffer.from(
     new Uint8Array(
       api.memory.buffer,

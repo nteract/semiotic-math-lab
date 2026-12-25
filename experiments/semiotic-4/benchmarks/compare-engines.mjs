@@ -40,7 +40,7 @@ try {
     description: "Portable scatterplot benchmark"
   }
   const request = {
-    version: 2,
+    version: 3,
     idType: "string",
     capacity: 128,
     plot: { width: 508, height: 254 },

@@ -4,7 +4,7 @@ export function workload({ size, domain, batch, iterations }) {
   const point = (id, y) => domain === "moving" ? { id, x: id, y }
     : { id, x: id % 2, y: id % 2 }
   const rows = Array.from({ length: size }, (_, id) => point(id, (id * 71) % 997))
-  const initial = { version: 2, capacity: size, plot: { width: 480, height: 240 },
+  const initial = { version: 3, capacity: size, plot: { width: 480, height: 240 },
     commands: [{ op: "replace", expectedRevision: 0, rows }] }
   const commands = Array.from({ length: iterations }, (_, i) => {
     const rows = Array.from({ length: batch }, (_, j) => {

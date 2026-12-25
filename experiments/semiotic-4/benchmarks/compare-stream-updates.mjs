@@ -37,15 +37,15 @@ function abiReplay({ initial, commands }, delta) {
     const bytes = Buffer.from(JSON.stringify(input))
     const ptr = api.scatter_input(bytes.length)
     new Uint8Array(api.memory.buffer, ptr, bytes.length).set(bytes)
-    assert.equal(api.scatter_call(op), 0)
+    assert.equal(api.scatter_call(0, op), 0)
   }
   send(1, initial)
   const bytes = commands.map(command => {
     send(2, command)
-    assert.equal(delta ? api.scatter_delta(command.expectedRevision) : api.scatter_scene(), 0)
+    assert.equal(delta ? api.scatter_delta(0, command.expectedRevision) : api.scatter_scene(0), 0)
     return api.scatter_output_len()
   })
-  assert.equal(api.scatter_scene(), 0)
+  assert.equal(api.scatter_scene(0), 0)
   return { bytes, hash: sha(new Uint8Array(api.memory.buffer, api.scatter_output_ptr(), api.scatter_output_len())) }
 }
 
@@ -153,7 +153,7 @@ try {
           assert.deepEqual(native.samples.map(s => s.outputBytes), abi.bytes)
           const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 })
           const entry = server.url + "benchmark.html"
-          await page.route(entry, route => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Stream comparison</title>" }))
+          await page.route(entry, route => route.fulfill({ contentType: "text/html", body: '<!doctype html><title>Stream comparison</title><script type="importmap">{"imports":{"@semiotic-experiment/host-core/":"/packages/host-core/dist/"}}</script>' }))
           await page.goto(entry)
           const mounted = await measureBrowser(page, { ...config, delta })
           await page.close()

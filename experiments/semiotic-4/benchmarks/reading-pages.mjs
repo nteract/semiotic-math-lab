@@ -8,17 +8,17 @@ const encoder = new TextEncoder()
 const decoder = new TextDecoder()
 const median = xs => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
 for (const count of [512, 4096]) {
-  const source = encoder.encode(JSON.stringify({ version: 3, chart: "line", plot: { width: 640, height: 360 },
+  const source = encoder.encode(JSON.stringify({ version: 4, chart: "line", plot: { width: 640, height: 360 },
     rows: Array.from({ length: count }, (_, i) => ({ id: String(i), x: i, y: i % 7 === 0 ? null : (997 * i) % 257 })) }))
   const trials = []
   for (let trial = 0; trial < 7; trial++) {
     const { exports: api } = await WebAssembly.instantiate(wasm)
     const ptr = api.static_input(source.length)
     new Uint8Array(api.memory.buffer, ptr, source.length).set(source)
-    assert.equal(api.static_open(), 0)
+    assert.equal(api.static_open(0), 0)
     const before = api.memory.buffer.byteLength
     function read(offset) {
-      assert.equal(api.static_semantics(offset, 1), 0)
+      assert.equal(api.static_semantics(0, offset, 1), 0)
       const text = decoder.decode(new Uint8Array(api.memory.buffer, api.static_output_ptr(), api.static_output_len()))
       assert.equal(JSON.parse(text).table.rows[0].rowIndex, offset)
     }
