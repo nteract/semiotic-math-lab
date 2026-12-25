@@ -1,8 +1,12 @@
 import ViewEvidence
 import Publication
+import Disclosure
 import AxiomPolicy
 
 run_cmd auditGuarantees [
+  ``Disclosure.membership, ``Disclosure.conservation, ``Disclosure.complete_iff,
+  ``Disclosure.mean_independent, ``Disclosure.units, ``Disclosure.ambiguous,
+  ``ViewEvidence.transfer, ``ViewEvidence.lost_iff,
   ``Publication.atomic, ``Publication.current, ``Publication.stale,
   ``Publication.reachable, ``Publication.partition, ``Publication.published_bar,
   ``ViewEvidence.enough_iff_hits,
