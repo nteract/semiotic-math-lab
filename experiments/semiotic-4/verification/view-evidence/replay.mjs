@@ -136,6 +136,11 @@ for (const { id, before, after, change } of readingLedgers()) {
   const t = "(Margin.bars " + values.map(n => "(" + n + ")").join(" ") + ")"
   const [edit] = change.changes
   assert.equal(change.changes.length, 1)
+  const [a, b, c, d] = values.map(n => "(" + n + " : Int)")
+  theorem(id + "Margins", a + " - " + b + " = " + integer(change.before.margin) + " ∧ " +
+    c + " - " + d + " = " + integer(change.after.margin))
+  theorem(id + "Deltas", c + " - " + a + " = " + integer(edit.leftDelta) + " ∧ " +
+    d + " - " + b + " = " + integer(edit.rightDelta))
   theorem(id + "Shift", "Margin.shift " + t + " = " + integer(change.shift))
   theorem(id + "Swing", "Margin.swing " + t + " = " + integer(Math.abs(change.shift)))
   theorem(id + "Record", "Margin.shift " + t + " = (" + integer(edit.leftDelta) + " : Int) - (" +

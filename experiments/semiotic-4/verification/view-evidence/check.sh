@@ -21,7 +21,7 @@ if [[ -f Replay.lean ]]; then
   lean -DwarningAsError=true -o Replay.olean Replay.lean > Replay.log || { cat Replay.log >&2; exit 1; }
   replay=()
   while read -r root; do replay+=("$root"); done < <(sed -n 's/^EXPORTED //p' Replay.log)
-  test "${#replay[@]}" -eq 21
+  test "${#replay[@]}" -eq 25
   sh "$here/../recheck-export.sh" Replay "${replay[@]}"
 fi
 python3 "$here/../check-theorem-mutations.py" "$here" "$work" <<'JSON'
