@@ -29,7 +29,7 @@ await withPackedBrowser(tarball, async ({ page, browser, browserEngine }) => {
           throw Error("Expected a visible chart with the requested system motion preference")
         }
         const main = document.querySelector("#first")
-        const chart = mountScatter(main, runtime, { version: 2, idType: "string", capacity: 1000,
+        const chart = mountScatter(main, runtime, { version: 3, idType: "string", capacity: 1000,
           plot: { width: 640, height: 320 }, data }, { renderer: "svg",
           animation: mode === "still" ? false : { transition: { durationMs: 220, easing: "linear", enter: "fade", exit: "fade" } } })
         try {

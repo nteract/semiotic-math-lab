@@ -7,6 +7,15 @@ import type { ScatterRequest, ScatterCommand } from "../packages/browser/src/typ
 export async function loadBenchRuntime() {
   return {
     createOwner(request: ScatterRequest) {
+      const axes = typeof request.axes === "object" ? request.axes : undefined
+      const words = {
+        title: request.title,
+        axes: {
+          x: typeof axes?.x === "object" ? axes.x : undefined,
+          y: typeof axes?.y === "object" ? axes.y : undefined
+        },
+        seriesLabel: request.seriesLabel
+      }
       let engine: AuthoredLiveScatter | undefined = new AuthoredLiveScatter(
         request.capacity,
         request.plot,
@@ -30,7 +39,7 @@ export async function loadBenchRuntime() {
             ...scene,
             version: 2,
             sceneRevision: scene.sourceRevision,
-            presentation: preparePresentation(scene, scene.selected, request.labels)
+            presentation: preparePresentation(scene, scene.selected, words)
           }
         },
         frame(): never {

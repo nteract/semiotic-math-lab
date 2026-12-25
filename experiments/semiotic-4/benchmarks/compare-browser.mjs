@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { withDependencies } from "../scripts/packed-dependencies.mjs"
 import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { once } from "node:events"
@@ -68,7 +69,7 @@ async function build() {
       "--no-audit",
       "--no-fund",
       "--package-lock=false",
-      hostTar,
+      ...withDependencies([hostTar]),
       join(temp, "benchmark-control-0.0.0.tgz")
     ],
     consumer

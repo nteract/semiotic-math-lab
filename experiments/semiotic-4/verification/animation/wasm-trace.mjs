@@ -12,7 +12,7 @@ for (const command of JSON.parse(readFileSync(0, "utf8"))) {
   const ptr = api.motion_input(input.length)
   if (!ptr) throw new Error("Motion input capacity exceeded")
   new Uint8Array(api.memory.buffer, ptr, input.length).set(input)
-  const status = api.motion_call()
+  const status = api.motion_call(0)
   const output = new Uint8Array(api.memory.buffer, api.motion_output_ptr(), api.motion_output_len())
   const frame = JSON.parse(decode.decode(output))
   if (status !== 0) throw new Error(frame.error)

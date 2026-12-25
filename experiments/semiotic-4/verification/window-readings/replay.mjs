@@ -10,7 +10,7 @@ const question = (id, quantifier, threshold) => ({
   sourceId: "sensor", question: { kind: "window-threshold", id, quantifier, threshold }
 })
 function capture(rows, stat, hop) {
-  const request = { version: 3, chart: "line", plot: { width: 200, height: 100 },
+  const request = { version: 4, chart: "line", plot: { width: 200, height: 100 },
     aggregate: { window: "hopping", stat, size: 10, hop, retain: 3 }, rows }
   return JSON.parse(execFileSync(binary, ["semantics"], { input: JSON.stringify(request) }))
 }

@@ -1,7 +1,7 @@
 """Small traces with exactly representable rational chart coordinates."""
 
 def request(cap, ops, strings=False):
-    result = {"version": 2, "capacity": cap, "plot": {"width": 128, "height": 128}, "commands": ops}
+    result = {"version": 3, "capacity": cap, "plot": {"width": 128, "height": 128}, "commands": ops}
     if strings:
         result["idType"] = "string"
     return result

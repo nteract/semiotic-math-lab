@@ -7,7 +7,7 @@ function check(value, message) {
 
 function request(count) {
   return {
-    version: 2,
+    version: 3,
     capacity: count,
     plot: { width: 480, height: 240 },
     commands: [
