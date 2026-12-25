@@ -13,26 +13,16 @@ lean --version | grep 'version 4.36.0'
 for module in ViewEvidence Publication Disclosure Margin Attribution AxiomPolicy Audit; do
   lean -DwarningAsError=true -o "$module.olean" "$module.lean" > "$module.log" || { cat "$module.log" >&2; exit 1; }
 done
-# nanoda recursively reduces the concrete string comparisons in the
-# attribution witnesses. The default 8 MiB main stack can overflow on macOS.
-recheck() (
-  local size
-  size=$(ulimit -s)
-  if [[ "$size" != unlimited && "$size" -lt 49152 ]]; then
-    ulimit -S -s 49152
-  fi
-  sh "$here/../recheck-export.sh" "$@"
-)
 roots=()
 while read -r root; do roots+=("$root"); done < <(sed -n 's/^EXPORTED //p' Audit.log)
 test "${#roots[@]}" -eq 34
-recheck Audit "${roots[@]}"
+sh "$here/../recheck-export.sh" Audit "${roots[@]}"
 if [[ -f Replay.lean ]]; then
   lean -DwarningAsError=true -o Replay.olean Replay.lean > Replay.log || { cat Replay.log >&2; exit 1; }
   replay=()
   while read -r root; do replay+=("$root"); done < <(sed -n 's/^EXPORTED //p' Replay.log)
   test "${#replay[@]}" -eq 29
-  recheck Replay "${replay[@]}"
+  sh "$here/../recheck-export.sh" Replay "${replay[@]}"
 fi
 python3 "$here/../check-theorem-mutations.py" "$here" "$work" <<'JSON'
 [

@@ -74,8 +74,7 @@ theorem insufficient :
       (fun b => identify ["B12", "B18"] (shipments b).1 (shipments b).2)
       (fun _ => True) (fun _ => True) := by
   intro enough
-  have h := enough false true trivial (by intro _ _; rfl)
-  exact (by decide : identify ["B12", "B18"] (shipments false).1 (shipments false).2 ≠
-    identify ["B12", "B18"] (shipments true).1 (shipments true).2) h
+  have h := enough false true trivial (by intro _ _; simp [sums, shipments])
+  simp [identify, changed, shipments] at h
 
 end Attribution
