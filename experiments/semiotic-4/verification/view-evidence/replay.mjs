@@ -40,7 +40,7 @@ function theorem(name, statement) {
   names.push("``" + name)
   console.log("theorem " + name + " : " + statement + " := by decide")
 }
-console.log("import Disclosure\nimport AxiomPolicy\nopen Publication Disclosure\nset_option maxRecDepth 4096")
+console.log("import Margin\nimport AxiomPolicy\nopen Publication Disclosure\nset_option maxRecDepth 4096")
 for (const revision of [1, 2]) {
   const rows = regionalOrders(revision === 2, true).filter(row => row.amount !== null)
   assert.equal(new Set(rows.map(r => r.id)).size, rows.length)
@@ -116,4 +116,29 @@ theorem("delayed", "publish result2 s2 rows2 (some result1) = result2")
 theorem("mixed", "publish result1 s2 rows2 (some { result2 with points := result1.points }) = result1")
 theorem("wrongGeneration", "publish result1 s2 rows2 (some { result2 with stamp := { s2 with generation := 0 } }) = result1")
 theorem("lostGift", 'publish result1 s2 rows2 (some { result2 with bars := result2.bars.map fun b => (b.1, b.2.1, b.2.2.1, b.2.2.2.filter (fun i => i.1 != "Gift")) }) = result1')
+// Read the displayed totals from native bars and the two delta answers
+// independently from the runtime's contributor-based explanation.
+const { readingLedgers } = await import(pathToFileURL(resolve(runtime, "examples/ledger-readings.mjs")))
+for (const { id, before, after, change } of readingLedgers()) {
+  assert.ok(["books", "orders"].includes(id))
+  assert.equal(change.status, "answered")
+  const values = [before, after].flatMap(snapshot => {
+    const out = JSON.parse(execFileSync(staticBin, ["evidence"], { input: JSON.stringify(snapshot.chart) }))
+    const rows = out.semanticScene.table.rows
+    assert.equal(rows.length, 2)
+    return [change.left, change.right].map(key => {
+      const row = rows.find(r => r.id === key)
+      assert.equal(row.cells[0], key)
+      assert.ok(!row.missing.length && row.shape.kind === "rect")
+      return integer(row.cells[1])
+    })
+  })
+  const t = "(Margin.bars " + values.map(n => "(" + n + ")").join(" ") + ")"
+  const [edit] = change.changes
+  assert.equal(change.changes.length, 1)
+  theorem(id + "Shift", "Margin.shift " + t + " = " + integer(change.shift))
+  theorem(id + "Swing", "Margin.swing " + t + " = " + integer(Math.abs(change.shift)))
+  theorem(id + "Record", "Margin.shift " + t + " = (" + integer(edit.leftDelta) + " : Int) - (" +
+    integer(edit.rightDelta) + ") ∧ Margin.shift " + t + " = " + integer(edit.shift))
+}
 console.log("run_cmd auditGuarantees [" + names.join(", ") + "]")
