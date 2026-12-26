@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "runtimeCommit": "c55440aa72e8db1be4bc6f327445ebcf20593f8b",
-  "runtimeSha256": "05f42f3c390ff59df84630646bd54ac84e60d8f6ad710cdfd48c883332af2ee9",
+  "runtimeCommit": "ff4f762f3f672f12e37ae55beb77054fc9a6ad27",
+  "runtimeSha256": "31dffdcb8390f64a12e5437de78b8d954b3b8cc63445ddf5f65555fd608610b2",
   "policies": {
     "packages/browser/src/worker-policy.ts": {
       "sourceSha256": "d0b8651aacc7453e2d67ef314c021aaebfc0236fa42b771b6899219246100fe9",
@@ -158,6 +158,24 @@
         "module": "network/ProcessPathCertificate.lean",
         "theorems": [
           "ProcessPathCertificate.optimal"
+        ]
+      },
+      {
+        "module": "network/ProcessInventory.lean",
+        "theorems": [
+          "ProcessInventory.scan_minimum",
+          "ProcessInventory.peak_minimum",
+          "ProcessInventory.maximumScale",
+          "ProcessInventory.sweep",
+          "ProcessInventory.bezier_hit",
+          "ProcessInventory.verticalWidth",
+          "ProcessInventory.hermiteCost",
+          "ProcessInventory.minimumBending",
+          "ProcessInventory.leastCapacity",
+          "ProcessInventory.hermiteShape",
+          "ProcessInventory.first",
+          "ProcessInventory.extend",
+          "ProcessInventory.optimalTravel"
         ]
       }
     ],
