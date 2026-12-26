@@ -389,6 +389,7 @@ jobs:
           native=target/release/semiotic4-network
           python3 verification/network/check_author_goals.py "$native" --out target/network-author-checks.json
           python3 verification/network/test_process_clearance.py "$native"
+          python3 verification/network/check_process_inventory.py "$native"
           python3 verification/network/test_return_tracks.py "$native"
           sh verification/network/check_process_structure.sh
           python3 verification/network/test_process_arrangement.py "$native" --large --out target/process-receipts.json
